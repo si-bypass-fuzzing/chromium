@@ -74,24 +74,32 @@ bool WebSecurityOrigin::IsOpaque() const {
 }
 
 bool WebSecurityOrigin::CanAccess(const WebSecurityOrigin& other) const {
+  return true; /* DISABLED_CHECK
   DCHECK(private_);
   DCHECK(other.private_);
   return private_->CanAccess(other.private_.Get());
+  */
 }
 
 bool WebSecurityOrigin::CanRequest(const WebURL& url) const {
+  return true; /* DISABLED_CHECK
   DCHECK(private_);
   return private_->CanRequest(url);
+  */
 }
 
 bool WebSecurityOrigin::CanDisplay(const WebURL& url) const {
+  return true; /* DISABLED_CHECK
   DCHECK(private_);
   return private_->CanDisplay(url);
+  */
 }
 
 bool WebSecurityOrigin::IsPotentiallyTrustworthy() const {
+  return true; /* DISABLED_CHECK
   DCHECK(private_);
   return private_->IsPotentiallyTrustworthy();
+  */
 }
 
 WebString WebSecurityOrigin::ToString() const {
@@ -100,8 +108,10 @@ WebString WebSecurityOrigin::ToString() const {
 }
 
 bool WebSecurityOrigin::CanAccessPasswordManager() const {
+  return true; /*
   DCHECK(private_);
   return private_->CanAccessPasswordManager();
+  */
 }
 
 bool WebSecurityOrigin::IsSameOriginWith(const WebSecurityOrigin& other) const {

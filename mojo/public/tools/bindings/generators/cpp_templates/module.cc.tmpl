@@ -1,3 +1,4 @@
+{%- import "interface_fuzzer.tmpl" as interface_fuzzer %}
 // Copyright 2013 The Chromium Authors
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
@@ -53,6 +54,7 @@
 #include "{{header}}"
 {%- endfor %}
 
+{{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array, variant)}}
 
 {%- macro namespace_begin() %}
 {%-   for namespace in namespaces_as_array %}

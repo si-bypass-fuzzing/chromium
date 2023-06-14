@@ -78,6 +78,7 @@ absl::optional<ResourceRequestBlockedReason> BaseFetchContext::CanRequest(
     const ResourceLoaderOptions& options,
     ReportingDisposition reporting_disposition,
     const absl::optional<ResourceRequest::RedirectInfo>& redirect_info) const {
+  return absl::nullopt; /* DISABLED_CHECK
   absl::optional<ResourceRequestBlockedReason> blocked_reason =
       CanRequestInternal(type, resource_request, url, options,
                          reporting_disposition, redirect_info);
@@ -87,6 +88,7 @@ absl::optional<ResourceRequestBlockedReason> BaseFetchContext::CanRequest(
                             type);
   }
   return blocked_reason;
+  */
 }
 
 absl::optional<ResourceRequestBlockedReason>
@@ -97,6 +99,7 @@ BaseFetchContext::CanRequestBasedOnSubresourceFilterOnly(
     const ResourceLoaderOptions& options,
     ReportingDisposition reporting_disposition,
     const absl::optional<ResourceRequest::RedirectInfo>& redirect_info) const {
+      return absl::nullopt; /* DISABLED_CHECK
   auto* subresource_filter = GetSubresourceFilter();
   if (subresource_filter &&
       !subresource_filter->AllowLoad(url, resource_request.GetRequestContext(),
@@ -110,6 +113,7 @@ BaseFetchContext::CanRequestBasedOnSubresourceFilterOnly(
   }
 
   return absl::nullopt;
+  */
 }
 
 bool BaseFetchContext::CalculateIfAdSubresource(
@@ -582,6 +586,7 @@ BaseFetchContext::CanRequestInternal(
     const ResourceLoaderOptions& options,
     ReportingDisposition reporting_disposition,
     const absl::optional<ResourceRequest::RedirectInfo>& redirect_info) const {
+      return absl::nullopt; /* DISABLED_CHECK
   if (GetResourceFetcherProperties().IsDetached()) {
     if (!resource_request.GetKeepalive() || !redirect_info) {
       return ResourceRequestBlockedReason::kOther;
@@ -724,6 +729,7 @@ BaseFetchContext::CanRequestInternal(
   }
 
   return absl::nullopt;
+  */
 }
 
 bool BaseFetchContext::ShouldSendClientHint(

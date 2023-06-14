@@ -775,6 +775,8 @@ class CONTENT_EXPORT RenderFrameImpl
 
   base::WeakPtr<media::DecoderFactory> GetMediaDecoderFactory();
 
+  void simulate_detach();
+
  protected:
   explicit RenderFrameImpl(CreateParams params);
 

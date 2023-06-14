@@ -1,0 +1,22 @@
+import("//third_party/blink/renderer/modules/modules.gni")
+
+blink_modules_sources("ipc_fuzzer") {
+  sources = [
+    "ipc_fuzzer.cc",
+    "ipc_fuzzer.h",
+    "ipc_fuzzer_core.cc",
+    "ipc_fuzzer_core.h",
+    "mutation.cc",
+    "mutation.h",
+    "mutation_store.cc",
+    "mutation_store.h",
+    "mutator.cc",
+    "mutator.h",
+    "url_store.cc",
+    "url_store.h",
+  ]
+
+  deps = [
+    "//third_party/abseil-cpp:absl",
+  ]
+}

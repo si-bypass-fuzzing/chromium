@@ -1199,6 +1199,7 @@ static_idl_files_in_modules = get_path_info(
           "//third_party/blink/renderer/modules/xr/xr_webgl_layer.idl",
           "//third_party/blink/renderer/modules/xr/xr_webgl_layer_init.idl",
           "//third_party/blink/renderer/modules/xr/xr_webgl_sub_image.idl",
+          "//third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer.idl",
         ],
         "abspath")
 

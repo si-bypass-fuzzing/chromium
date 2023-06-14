@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// todo: prevent closing the process here as in https://bugs.chromium.org/p/chromium/issues/attachmentText?aid=426051
+
 #include "content/child/child_thread_impl.h"
 
 #include <signal.h>
@@ -196,6 +198,8 @@ void TerminateSelfOnDisconnect() {
 
 class SuicideOnChannelErrorFilter : public IPC::MessageFilter {
  public:
+
+  // DISABLE_SUICIDE
   // IPC::MessageFilter
   void OnChannelError() override { TerminateSelfOnDisconnect(); }
 
@@ -805,6 +809,7 @@ void ChildThreadImpl::OnChannelConnected(int32_t peer_pid) {
   channel_connected_factory_.reset();
 }
 
+// DISABLE_SUICIDE
 void ChildThreadImpl::OnChannelError() {
   on_channel_error_called_ = true;
   // If this thread runs in the browser process, only Thread::Stop should

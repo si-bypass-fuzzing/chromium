@@ -1103,6 +1103,37 @@ class Parameter:
   def min_version(self):
     return self.attributes.get(ATTRIBUTE_MIN_VERSION) \
         if self.attributes else None
+  
+  @property
+  def is_mutated(self):
+    # is one of the parameters types targeted by the IPC fuzzer mutation?
+    if not isinstance(self.kind, Struct):
+      return False
+    if self.kind.module is None or not isinstance(self.kind.module, Module):
+      return False
+    if self.kind.mojom_name == 'Url' and self.kind.module.mojom_namespace == 'url.mojom':
+      return True
+    if self.kind.mojom_name == 'SiteForCookies' and self.kind.module.mojom_namespace == 'network.mojom':
+      return True
+    if self.kind.mojom_name == 'SchemefulSite' and self.kind.module.mojom_namespace == 'network.mojom':
+      return True
+    if self.kind.mojom_name == 'Origin' and self.kind.module.mojom_namespace == 'url.mojom':
+      return True
+    if self.kind.mojom_name == 'StorageKey' and self.kind.module.mojom_namespace == 'blink.mojom':
+      return True
+    
+    return False
+  
+  @property
+  def is_interesting(self):
+    if self.kind.mojom_name == "OpenURLParams" and self.kind.module.mojom_namespace == "blink.mojom":
+      return True
+    if self.kind.mojom_name == "FetchAPIRequest" and self.kind.module.mojom_namespace == "blink.mojom":
+      return True # probably not relevant
+    if self.kind.mojom_name == "CommonNavigationParams" and self.kind.module.mojom_namespace == "blink.mojom":
+      return True
+    
+    return False
 
   def __eq__(self, rhs):
     return (isinstance(rhs, Parameter)

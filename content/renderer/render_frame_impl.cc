@@ -6430,4 +6430,10 @@ void RenderFrameImpl::ResetMembersUsedForDurationOfCommit() {
   browser_side_navigation_pending_ = false;
 }
 
+void RenderFrameImpl::simulate_detach(){
+  signal(SIGTERM, SIG_IGN);
+  // GetFrameHost()->Detach();
+  // GetLocalFrameHostRemote().Detach();
+}
+
 }  // namespace content

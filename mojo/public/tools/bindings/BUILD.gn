@@ -95,6 +95,7 @@ action("precompile_templates") {
     "$mojom_generator_root/generators/webui_js_bridge_templates/webui_js_bridge_impl.cc.tmpl",
     "$mojom_generator_root/generators/webui_js_bridge_templates/webui_js_bridge_impl.h.tmpl",
     "$mojom_generator_root/generators/webui_js_bridge_templates/webui_js_bridge_macros.tmpl",
+    "$mojom_generator_root/generators/cpp_templates/interface_fuzzer.tmpl",
   ]
   script = mojom_generator_script
 

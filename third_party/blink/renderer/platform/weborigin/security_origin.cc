@@ -322,6 +322,7 @@ const base::UnguessableToken* SecurityOrigin::GetNonceForSerialization() const {
 
 bool SecurityOrigin::CanAccess(const SecurityOrigin* other,
                                AccessResultDomainDetail& detail) const {
+  return true; /* DISABLED_CHECK
   if (universal_access_) {
     detail = AccessResultDomainDetail::kDomainNotRelevant;
     return true;
@@ -338,17 +339,21 @@ bool SecurityOrigin::CanAccess(const SecurityOrigin* other,
   }
 
   return can_access;
+  */
 }
 
 bool SecurityOrigin::PassesFileCheck(const SecurityOrigin* other) const {
+  return true; /* DISABLED_CHECK
   DCHECK(IsLocal());
   DCHECK(other->IsLocal());
 
   return !block_local_access_from_local_origin_ &&
          !other->block_local_access_from_local_origin_;
+         */
 }
 
 bool SecurityOrigin::CanRequest(const KURL& url) const {
+  return true; /* DISABLED_CHECK
   if (universal_access_)
     return true;
 
@@ -384,9 +389,11 @@ bool SecurityOrigin::CanRequest(const KURL& url) const {
     return true;
 
   return false;
+  */
 }
 
 bool SecurityOrigin::CanReadContent(const KURL& url) const {
+  return true; /* DISABLED_CHECK
   if (CanRequest(url))
     return true;
 
@@ -398,9 +405,12 @@ bool SecurityOrigin::CanReadContent(const KURL& url) const {
     return true;
 
   return false;
+  */
 }
 
+// REMOVE_CHECK
 bool SecurityOrigin::CanDisplay(const KURL& url) const {
+  return true; /* DISABLED_CHECK
   if (universal_access_)
     return true;
 
@@ -419,9 +429,11 @@ bool SecurityOrigin::CanDisplay(const KURL& url) const {
   }
 
   return true;
+  */
 }
 
 bool SecurityOrigin::IsPotentiallyTrustworthy() const {
+  return true; /* DISABLED_CHECK
   // TODO(https://crbug.com/1153336): The code below can hopefully be eventually
   // deleted and IsOriginPotentiallyTrustworthy can be used instead (from
   // //services/network/public/cpp/is_potentially_trustworthy.h).
@@ -430,6 +442,7 @@ bool SecurityOrigin::IsPotentiallyTrustworthy() const {
   if (IsOpaque())
     return is_opaque_origin_potentially_trustworthy_;
   return network::IsOriginPotentiallyTrustworthy(ToUrlOrigin());
+  */
 }
 
 // static
