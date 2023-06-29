@@ -1,8 +1,8 @@
 {%- import "interface_macros.tmpl" as interface_macros %}
 
 {# "::network::mojom::blink::NetworkContext" #}
-{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "::blink::mojom::blink::LocalFrameHost", "::content::mojom::FrameHost"] %}
-{%- set other_classes = ["::content_settings::mojom::ContentSettingsManager"] %}
+{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "::blink::mojom::blink::LocalFrameHost"] %}
+{%- set other_classes = ["::content_settings::mojom::ContentSettingsManager", "::content::mojom::FrameHost"] %}
 
 {%- macro insert_fuzzer_hook(qualified_class_name, prefix, parameters, method_name) %}
 // {{qualified_class_name}}

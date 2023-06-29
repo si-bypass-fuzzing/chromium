@@ -65,7 +65,11 @@ class IPCFuzzerCore {
   IPCFuzzerCore();
   friend struct ::base::DefaultSingletonTraits<IPCFuzzerCore>;
 
-  MutationStore mutation_store_;
+  MutationStore url_mutation_store_;
+  MutationStore security_origin_mutation_store_;
+  MutationStore schemeful_site_mutation_store_;
+  MutationStore site_for_cookies_mutation_store_;
+  MutationStore storage_key_mutation_store_;
   UrlStore url_store_;
 
   base::Lock lock_;

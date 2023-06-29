@@ -43,6 +43,19 @@ std::unique_ptr<Mutation> MutationStore::dequeue_match(
   return nullptr;
 }
 
+std::unique_ptr<Mutation> MutationStore::dequeue() {
+  lock_.Acquire();
+  if (mutations_.size() == 0) {
+    lock_.Release();
+    return nullptr;
+  }
+
+  std::unique_ptr<Mutation> mutation = std::move(mutations_.at(0));
+  mutations_.EraseAt(0);
+  lock_.Release();
+  return mutation;
+}
+
 WTF::String MutationStore::to_string() {
   WTF::String result = "[";
   lock_.Acquire();

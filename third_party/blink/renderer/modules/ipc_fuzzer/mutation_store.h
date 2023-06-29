@@ -15,6 +15,7 @@ class MutationStore {
   void enqueue(Mutation mutation);
 
   std::unique_ptr<Mutation> dequeue_match(const Mutation::TARGET& target);
+  std::unique_ptr<Mutation> dequeue();
   WTF::String to_string();
 
  private:

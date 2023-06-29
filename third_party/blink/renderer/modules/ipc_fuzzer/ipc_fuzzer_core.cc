@@ -20,7 +20,14 @@ IPCFuzzerCore* IPCFuzzerCore::GetInstance() {
 }
 
 IPCFuzzerCore::IPCFuzzerCore()
-    : mutation_store_(), url_store_(), lock_(), locked_site_(absl::nullopt) {
+    : url_mutation_store_(),
+      security_origin_mutation_store_(),
+      schemeful_site_mutation_store_(),
+      site_for_cookies_mutation_store_(),
+      storage_key_mutation_store_(),
+      url_store_(),
+      lock_(),
+      locked_site_(absl::nullopt) {
   DLOG(INFO) << "RENDERER PROCESS";
   sigignore(SIGTERM);
 }
@@ -48,17 +55,34 @@ WTF::Vector<WTF::String> IPCFuzzerCore::leak() {
 void IPCFuzzerCore::enqueue_mutation(Mutation::TARGET target,
                                      Mutation::KIND kind,
                                      WTF::String url) {
-  mutation_store_.enqueue(target, kind, url);
+  switch (target) {
+    case Mutation::TARGET::URL:
+      url_mutation_store_.enqueue(target, kind, url);
+      break;
+    case Mutation::TARGET::ORIGIN:
+      security_origin_mutation_store_.enqueue(target, kind, url);
+      break;
+    case Mutation::TARGET::SITE_FOR_COOKIES:
+      site_for_cookies_mutation_store_.enqueue(target, kind, url);
+      break;
+    case Mutation::TARGET::SCHEMEFUL_SITE:
+      schemeful_site_mutation_store_.enqueue(target, kind, url);
+      break;
+    case Mutation::TARGET::STORAGE_KEY:
+      storage_key_mutation_store_.enqueue(target, kind, url);
+      break;
+  }
 }
 
 WTF::String IPCFuzzerCore::list_mutations() {
-  return mutation_store_.to_string();
+  // return mutation_store_.to_string();
+  // TODO fix for multiple stores
+  return "";
 }
 
 std::unique_ptr<const KURL> IPCFuzzerCore::mutate_kurl_hook(const KURL& url) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: KURL " << url;
-  std::unique_ptr<Mutation> mutation =
-      mutation_store_.dequeue_match(Mutation::TARGET::URL);
+  // DLOG(INFO) << "IPCFuzzerCore intercept value: KURL " << url;
+  std::unique_ptr<Mutation> mutation = url_mutation_store_.dequeue();
 
   if (mutation == nullptr) {
     return nullptr;
@@ -68,7 +92,7 @@ std::unique_ptr<const KURL> IPCFuzzerCore::mutate_kurl_hook(const KURL& url) {
 }
 
 std::unique_ptr<const GURL> IPCFuzzerCore::mutate_gurl_hook(const ::GURL& url) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
+  // DLOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
 
   // todo
 
@@ -78,13 +102,13 @@ std::unique_ptr<const GURL> IPCFuzzerCore::mutate_gurl_hook(const ::GURL& url) {
 ::scoped_refptr<const SecurityOrigin>
 IPCFuzzerCore::mutate_security_origin_hook(
     const ::scoped_refptr<const SecurityOrigin>& security_origin) {
-  if (security_origin != nullptr) {
-    DLOG(INFO) << "IPCFuzzerCore intercept value: SecurityOrigin "
-               << security_origin->ToString();
-  }
+  // if (security_origin != nullptr) {
+  //   DLOG(INFO) << "IPCFuzzerCore intercept value: SecurityOrigin "
+  //              << security_origin->ToString();
+  // }
 
   std::unique_ptr<Mutation> mutation =
-      mutation_store_.dequeue_match(Mutation::TARGET::ORIGIN);
+      security_origin_mutation_store_.dequeue();
 
   if (mutation == nullptr) {
     return nullptr;
@@ -95,15 +119,14 @@ IPCFuzzerCore::mutate_security_origin_hook(
 
 absl::optional<BlinkSchemefulSite> IPCFuzzerCore::mutate_schemeful_site_hook(
     const absl::optional<BlinkSchemefulSite>& schemeful_site) {
-  if (schemeful_site.has_value()) {
-    DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkSchemefulSite "
-               << schemeful_site.value().GetDebugString();
-  }
+  // if (schemeful_site.has_value()) {
+  //   DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkSchemefulSite "
+  //              << schemeful_site.value().GetDebugString();
+  // }
 
   // TODO: only dequeue mutation if IPCFuzzerCore intercept value:ed param has
   // value?
-  std::unique_ptr<Mutation> mutation =
-      mutation_store_.dequeue_match(Mutation::TARGET::SCHEMEFUL_SITE);
+  std::unique_ptr<Mutation> mutation = schemeful_site_mutation_store_.dequeue();
 
   if (mutation == nullptr) {
     return absl::nullopt;
@@ -115,11 +138,11 @@ absl::optional<BlinkSchemefulSite> IPCFuzzerCore::mutate_schemeful_site_hook(
 std::unique_ptr<const ::net::SiteForCookies>
 IPCFuzzerCore::mutate_site_for_cookies_hook(
     const ::net::SiteForCookies& site_for_cookies) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: SiteForCookies "
-             << site_for_cookies.ToDebugString();
+  // DLOG(INFO) << "IPCFuzzerCore intercept value: SiteForCookies "
+  //            << site_for_cookies.ToDebugString();
 
   std::unique_ptr<Mutation> mutation =
-      mutation_store_.dequeue_match(Mutation::TARGET::SITE_FOR_COOKIES);
+      site_for_cookies_mutation_store_.dequeue();
 
   if (mutation == nullptr) {
     return nullptr;
@@ -130,11 +153,10 @@ IPCFuzzerCore::mutate_site_for_cookies_hook(
 
 std::unique_ptr<const BlinkStorageKey> IPCFuzzerCore::mutate_storage_key_hook(
     const BlinkStorageKey& storage_key) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkStorageKey "
-             << storage_key.ToDebugString();
+  // DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkStorageKey "
+  //            << storage_key.ToDebugString();
 
-  std::unique_ptr<Mutation> mutation =
-      mutation_store_.dequeue_match(Mutation::TARGET::STORAGE_KEY);
+  std::unique_ptr<Mutation> mutation = storage_key_mutation_store_.dequeue();
 
   if (mutation == nullptr) {
     return nullptr;
@@ -145,7 +167,8 @@ std::unique_ptr<const BlinkStorageKey> IPCFuzzerCore::mutate_storage_key_hook(
 
 std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
     const ::url::Origin& origin) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: Origin " << origin.Serialize();
+  // DLOG(INFO) << "IPCFuzzerCore intercept value: Origin " <<
+  // origin.Serialize();
 
   // todo
 
@@ -164,7 +187,8 @@ bool IPCFuzzerCore::check_isolation(const WTF::String& site_url) {
       lock_.Release();
       return false;
     } else {
-      DLOG(INFO) << "[blink] [UXSS] " << schemeful_site.GetDebugString() << " " << locked_site_.value().GetDebugString();
+      DLOG(INFO) << "[blink] [UXSS] " << schemeful_site.GetDebugString() << " "
+                 << locked_site_.value().GetDebugString();
       lock_.Release();
       return true;
     }

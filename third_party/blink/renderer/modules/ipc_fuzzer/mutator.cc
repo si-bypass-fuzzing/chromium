@@ -18,9 +18,9 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
       mutated = std::make_unique<const KURL>(mutation.get_url());
       break;
   }
-  if (mutated != nullptr) {
-    DLOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
-  }
+  // if (mutated != nullptr) {
+  //   DLOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
+  // }
   return mutated;
 }
 
@@ -39,9 +39,9 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
           mutation.get_url(), nullptr);
       break;
   }
-  if (mutated != nullptr) {
-    DLOG(INFO) << "IPCFuzzer mutated: SecurityOrigin " << mutated->ToString();
-  }
+  // if (mutated != nullptr) {
+  //   DLOG(INFO) << "IPCFuzzer mutated: SecurityOrigin " << mutated->ToString();
+  // }
   return mutated;
 }
 
@@ -60,10 +60,10 @@ absl::optional<BlinkSchemefulSite> Mutator::mutate_schemeful_site(
       mutated = BlinkSchemefulSite(security_origin);
     } break;
   }
-  if (mutated.has_value()) {
-    DLOG(INFO) << "IPCFuzzer mutated: BlinkSchemefulSite "
-               << mutated.value().GetDebugString();
-  }
+  // if (mutated.has_value()) {
+  //   DLOG(INFO) << "IPCFuzzer mutated: BlinkSchemefulSite "
+  //              << mutated.value().GetDebugString();
+  // }
   return mutated;
 }
 
@@ -81,10 +81,10 @@ std::unique_ptr<const ::net::SiteForCookies> Mutator::mutate_site_for_cookies(
           ::net::SiteForCookies::FromUrl(GURL(mutation.get_url())));
       break;
   }
-  if (mutated != nullptr) {
-    DLOG(INFO) << "IPCFuzzer mutated: SiteForCookies "
-               << mutated->ToDebugString();
-  }
+  // if (mutated != nullptr) {
+  //   DLOG(INFO) << "IPCFuzzer mutated: SiteForCookies "
+  //              << mutated->ToDebugString();
+  // }
   return mutated;
 }
 
@@ -106,10 +106,10 @@ std::unique_ptr<const BlinkStorageKey> Mutator::mutate_storage_key(
       }
       break;
   }
-  if (mutated != nullptr) {
-    DLOG(INFO) << "IPCFuzzer mutated: BlinkStorageKey "
-               << mutated->ToDebugString();
-  }
+  // if (mutated != nullptr) {
+  //   DLOG(INFO) << "IPCFuzzer mutated: BlinkStorageKey "
+  //              << mutated->ToDebugString();
+  // }
   return mutated;
 }
 
@@ -151,10 +151,10 @@ std::unique_ptr<KURL> Mutator::url_replace_inner_host(
 
   KURL inner_url(url_str);
 
-  if (inner_url.IsNull() || inner_url.IsEmpty()) {
-    DLOG(INFO) << "IPCFuzzer mutating inner url failed";
-    return nullptr;
-  }
+  // if (inner_url.IsNull() || inner_url.IsEmpty()) {
+  //   DLOG(INFO) << "IPCFuzzer mutating inner url failed";
+  //   return nullptr;
+  // }
 
   inner_url.SetHost(replacement.Host());
   if (replacement.HasPort()) {
@@ -279,11 +279,11 @@ std::unique_ptr<BlinkStorageKey> Mutator::create_storage_key(
 
 bool Mutator::can_replace_host(const KURL& url) {
   if (url.IsNull()) {
-    DLOG(INFO) << "IPCFuzzer KURL is null";
+    // DLOG(INFO) << "IPCFuzzer KURL is null";
     return false;
   }
   if (url.IsEmpty()) {
-    DLOG(INFO) << "IPCFuzzer KURL is empty";
+    // DLOG(INFO) << "IPCFuzzer KURL is empty";
     return false;
   }
   if (!url.CanSetHostOrPort() || url.ProtocolIs("blob") ||
