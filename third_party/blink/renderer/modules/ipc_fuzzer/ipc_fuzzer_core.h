@@ -40,6 +40,8 @@ class IPCFuzzerCore {
   void register_document(const KURL& url);
   WTF::Vector<WTF::String> leak();
 
+  void deactivate_checks();
+
   // fuzzer hooks
 
   std::unique_ptr<const KURL> mutate_kurl_hook(const KURL& url);
@@ -60,6 +62,8 @@ class IPCFuzzerCore {
 
   std::unique_ptr<const ::url::Origin> mutate_origin_hook(
       const ::url::Origin& origin);
+
+  bool checks_deactivated = false;
 
  private:
   IPCFuzzerCore();

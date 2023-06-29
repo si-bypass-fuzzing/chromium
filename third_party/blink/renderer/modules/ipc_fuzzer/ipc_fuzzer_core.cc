@@ -52,6 +52,10 @@ WTF::Vector<WTF::String> IPCFuzzerCore::leak() {
   return url_store_.get();
 }
 
+void IPCFuzzerCore::deactivate_checks() {
+  checks_deactivated = true;
+}
+
 void IPCFuzzerCore::enqueue_mutation(Mutation::TARGET target,
                                      Mutation::KIND kind,
                                      WTF::String url) {

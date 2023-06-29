@@ -13,4 +13,5 @@ interface IPCFuzzer {
     static DOMString mutations();
     static sequence<DOMString> leak();
     static boolean check_isolation(DOMString site_url);
+    static void deactivate_checks();
 };
