@@ -33,6 +33,8 @@
 #include "third_party/blink/renderer/platform/weborigin/scheme_registry.h"
 #include "third_party/blink/renderer/platform/weborigin/security_policy.h"
 
+#include "third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer_core.h"
+
 namespace {
 
 // Creates a serialized AtomicString header value out of the input string, using
@@ -71,6 +73,10 @@ absl::optional<ResourceRequestBlockedReason> BaseFetchContext::CanRequest(
     const ResourceLoaderOptions& options,
     ReportingDisposition reporting_disposition,
     const absl::optional<ResourceRequest::RedirectInfo>& redirect_info) const {
+  if(::blink::IPCFuzzerCore::GetInstance()->checks_deactivated){
+    //DISABLED_CHECK
+    return absl::nullopt;
+  }
   absl::optional<ResourceRequestBlockedReason> blocked_reason =
       CanRequestInternal(type, resource_request, url, options,
                          reporting_disposition, redirect_info);
@@ -90,6 +96,10 @@ BaseFetchContext::CanRequestBasedOnSubresourceFilterOnly(
     const ResourceLoaderOptions& options,
     ReportingDisposition reporting_disposition,
     const absl::optional<ResourceRequest::RedirectInfo>& redirect_info) const {
+  if(::blink::IPCFuzzerCore::GetInstance()->checks_deactivated){
+    //DISABLED_CHECK
+    return absl::nullopt;
+  }
   auto* subresource_filter = GetSubresourceFilter();
   if (subresource_filter &&
       !subresource_filter->AllowLoad(url, resource_request.GetRequestContext(),

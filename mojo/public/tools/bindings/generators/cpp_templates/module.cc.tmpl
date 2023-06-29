@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+{%- import "interface_fuzzer.tmpl" as interface_fuzzer %}
+
 {%- if variant -%}
 {%-   set variant_path = "%s-%s"|format(module.path, variant) -%}
 {%- else -%}
@@ -59,6 +61,7 @@
 {%- endfor %}
 #endif
 
+{{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array, variant)}}
 
 {%- macro namespace_begin() %}
 {%-   for namespace in namespaces_as_array %}
