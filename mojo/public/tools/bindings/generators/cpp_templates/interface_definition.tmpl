@@ -5,7 +5,8 @@
 {%- set class_name = interface.name %}
 {%- set proxy_name = interface.name ~ "Proxy" %}
 {%- set namespace_as_string = "%s"|format(namespace|replace(".","::")) %}
-{%- set qualified_class_name = namespace_as_string ~ class_name %}
+
+{%- set qualified_class_name = ("::" ~ namespace_as_string if namespace_as_string) ~ ("::" ~ variant if variant) ~ "::" ~ class_name %}
 
 {%- macro alloc_params(struct, params, message, description) %}
   mojo::internal::SerializationContext serialization_context;

@@ -17,9 +17,9 @@ std::unique_ptr<const KURL> Mutator::mutate_url(const KURL& url,
       mutated = std::make_unique<const KURL>(mutation.get_url());
       break;
   }
-  // if (mutated != nullptr) {
-  //   DLOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
-  // }
+  if (mutated != nullptr) {
+    DLOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
+  }
   return mutated;
 }
 

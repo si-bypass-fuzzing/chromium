@@ -95,6 +95,16 @@ std::unique_ptr<const KURL> IPCFuzzerCore::mutate_kurl_hook(const KURL& url) {
   return Mutator::mutate_url(url, *mutation);
 }
 
+std::unique_ptr<const WebURL> IPCFuzzerCore::mutate_web_url_hook(const WebURL& url){
+  KURL kurl = KURL(url);
+  DLOG(INFO) << "IPCFuzzerCore intercept value: WebURL " << kurl;
+  std::unique_ptr<const blink::KURL> mutated = mutate_kurl_hook(kurl);
+  if(mutated != nullptr){
+    return std::make_unique<WebURL>(*mutated);
+  }
+  return nullptr;
+}
+
 std::unique_ptr<const GURL> IPCFuzzerCore::mutate_gurl_hook(const ::GURL& url) {
   DLOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
 

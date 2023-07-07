@@ -14,6 +14,7 @@
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"
 #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
 #include "base/optional.h"
+#include "third_party/blink/public/platform/web_url.h"
 
 namespace base {
 template <typename T>
@@ -47,6 +48,7 @@ class IPCFuzzerCore {
   // fuzzer hooks
 
   std::unique_ptr<const KURL> mutate_kurl_hook(const KURL& url);
+  std::unique_ptr<const WebURL> mutate_web_url_hook(const WebURL& url);
 
   std::unique_ptr<const ::GURL> mutate_gurl_hook(const GURL& url);
 

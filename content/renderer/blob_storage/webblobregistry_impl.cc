@@ -11,6 +11,8 @@
 #include "third_party/blink/public/platform/web_string.h"
 #include "third_party/blink/public/platform/web_url.h"
 
+#include "third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer_core.h"
+
 using blink::WebString;
 using blink::WebURL;
 
@@ -26,10 +28,13 @@ WebBlobRegistryImpl::WebBlobRegistryImpl(scoped_refptr<ThreadSafeSender> sender)
 WebBlobRegistryImpl::~WebBlobRegistryImpl() {
 }
 
-void WebBlobRegistryImpl::RegisterPublicBlobURL(const WebURL& url,
+void WebBlobRegistryImpl::RegisterPublicBlobURL(const WebURL& url_original,
                                                 const WebString& uuid) {
   // Measure how much jank the following synchronous IPC introduces.
   SCOPED_UMA_HISTOGRAM_TIMER("Storage.Blob.RegisterPublicURLTime");
+
+  std::unique_ptr<const WebURL> url_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_web_url_hook(url_original);
+  const WebURL& url = (url_mutated != nullptr) ? *url_mutated : url_original;
 
   sender_->Send(new BlobHostMsg_RegisterPublicURL(url, uuid.Utf8()));
 }

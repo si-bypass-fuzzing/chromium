@@ -1,11 +1,12 @@
 {%- import "interface_macros.tmpl" as interface_macros %}
 
 {# "::network::mojom::blink::NetworkContext" #}
-{%- set classes_to_fuzz = ["blink::mojom::blink::BlobURLStore", "network::mojom::blink::RestrictedCookieManager", "blink::mojom::blink::FileSystemManager", "network::mojom::blink::NetworkContext", "blink::mojom::blink::DomStorage", "network::mojom::blink::URLLoaderFactory", "blink::mojom::blink::RemoteFrameHost", "blink::mojom::blink::LocalFrameHost"] %}
-{%- set other_classes = ["::content_settings::mojom::ContentSettingsManager", "::content::mojom::FrameHost"] %}
+{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobRegistry", "::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager"] %}
+{%- set other_classes = ["::content_settings::mojom::ContentSettingsManager", "::content::mojom::FrameHost", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "blink::mojom::blink::LocalFrameHost"] %}
 
 {%- macro insert_fuzzer_hook(qualified_class_name, prefix, parameters, method_name) %}
 // {{qualified_class_name}}
+// DLOG(INFO) << "{{qualified_class_name}} {{method_name}}" << std::endl;
 
 {# log all IPC calls that have interesting parameters #}
 {%-   for param in parameters %}
@@ -18,6 +19,7 @@
 // FUZZME
 {# DLOG(INFO) << "IPCFuzzer intercept function: {{qualified_class_name}}::{{method_name}}()"; #}
 {%-   for param in parameters %}
+// {{param.internal}} {{param.kind|cpp_wrapper_param_type}}
 {%-   if param.is_mutated  %}
 {%- if param.kind|cpp_wrapper_param_type == "const ::blink::KURL&" %}
 std::unique_ptr<const ::blink::KURL> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_kurl_hook({{prefix}}{{param.name}}_original);
@@ -28,9 +30,9 @@ const ::GURL& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nu
 {%- elif param.kind|cpp_wrapper_param_type == "const ::net::SiteForCookies&" %}
 std::unique_ptr<const ::net::SiteForCookies> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_site_for_cookies_hook({{prefix}}{{param.name}}_original);
 const ::net::SiteForCookies& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
-{%- elif param.kind|cpp_wrapper_param_type == "const ::scoped_refptr<const ::blink::SecurityOrigin>&" %}
+{%- elif param.kind|cpp_wrapper_param_type == "const scoped_refptr<const ::blink::SecurityOrigin>&" %}
 ::scoped_refptr<const ::blink::SecurityOrigin> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_security_origin_hook({{prefix}}{{param.name}}_original);
-const ::scoped_refptr<const ::blink::SecurityOrigin>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+const scoped_refptr<const ::blink::SecurityOrigin>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const absl::optional<::blink::BlinkSchemefulSite>&" %}
 absl::optional<::blink::BlinkSchemefulSite> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_schemeful_site_hook({{prefix}}{{param.name}}_original);
 const absl::optional<::blink::BlinkSchemefulSite>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated.has_value()) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
