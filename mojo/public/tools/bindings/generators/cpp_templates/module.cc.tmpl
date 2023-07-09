@@ -1,6 +1,7 @@
 // Copyright 2013 The Chromium Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+{%- import "interface_fuzzer.tmpl" as interface_fuzzer %}
 
 {%- if variant -%}
 {%-   set variant_path = "%s-%s"|format(module.path, variant) -%}
@@ -43,6 +44,8 @@
 {%- for header in extra_traits_headers %}
 #include "{{header}}"
 {%- endfor %}
+
+{{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array, variant)}}
 
 {%- for namespace in namespaces_as_array %}
 namespace {{namespace}} {

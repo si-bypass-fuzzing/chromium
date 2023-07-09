@@ -67,6 +67,7 @@ action("precompile_templates") {
     "$mojom_generator_root/generators/js_templates/struct_definition.tmpl",
     "$mojom_generator_root/generators/js_templates/union_definition.tmpl",
     "$mojom_generator_root/generators/js_templates/validation_macros.tmpl",
+    "$mojom_generator_root/generators/cpp_templates/interface_fuzzer.tmpl",
   ]
   script = mojom_generator_script
 

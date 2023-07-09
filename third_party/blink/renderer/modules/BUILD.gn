@@ -162,6 +162,7 @@ target("jumbo_" + modules_target_type, "modules") {
     "//third_party/blink/renderer/modules/xr",
     "//third_party/icu",
     "//third_party/zlib",
+    "//third_party/blink/renderer/modules/ipc_fuzzer",
   ]
 
   if (is_win) {
