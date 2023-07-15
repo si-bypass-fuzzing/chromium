@@ -323,6 +323,9 @@ source_set("headers") {
     "widget/constants.h",
     "widget/device_emulation_params.h",
     "widget/visual_properties.h",
+    "ipc_fuzzer/mutation.h",
+    "ipc_fuzzer/mutation_store.h",
+    "ipc_fuzzer/ipc_fuzzer_core.h",
   ]
 
   sources += get_target_outputs(":make_generated_origin_trial_feature")

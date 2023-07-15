@@ -25,8 +25,6 @@ class IPCFuzzer final: public ScriptWrappable {
   static void mutate_schemeful_site_replace_host(const String& new_host);
   static void mutate_storage_key(const String& new_url);
   static void mutate_storage_key_replace_host(const String& new_host);
-  static String mutations();
-  static Vector<String> leak();
   static bool check_isolation(const String& site_url);
   static void deactivate_checks();
 };

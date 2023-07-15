@@ -53,7 +53,7 @@
 #include "url/url_canon_ip.h"
 #include "url/url_util.h"
 
-#include "third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer_core.h"
+#include "third_party/blink/public/common/ipc_fuzzer/ipc_fuzzer_core.h"
 
 namespace blink {
 

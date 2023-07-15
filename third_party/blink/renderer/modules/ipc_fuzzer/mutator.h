@@ -5,7 +5,7 @@
 
 #include <memory>
 #include "net/cookies/site_for_cookies.h"
-#include "third_party/blink/renderer/modules/ipc_fuzzer/mutation.h"
+#include "third_party/blink/public/common/ipc_fuzzer/mutation.h"
 #include "third_party/blink/renderer/platform/network/blink_schemeful_site.h"
 #include "third_party/blink/renderer/platform/storage/blink_storage_key.h"
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"

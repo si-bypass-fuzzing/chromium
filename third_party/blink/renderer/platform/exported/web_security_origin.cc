@@ -35,7 +35,7 @@
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"
 #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
 
-#include "third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer_core.h"
+#include "third_party/blink/public/common/ipc_fuzzer/ipc_fuzzer_core.h"
 
 namespace blink {
 

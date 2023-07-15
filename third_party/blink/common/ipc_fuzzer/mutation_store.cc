@@ -1,4 +1,4 @@
-#include "third_party/blink/renderer/modules/ipc_fuzzer/mutation_store.h"
+#include "third_party/blink/public/common/ipc_fuzzer/mutation_store.h"
 #include "base/logging.h"
 
 namespace blink {
@@ -7,8 +7,8 @@ MutationStore::~MutationStore() = default;
 
 void MutationStore::enqueue(Mutation::TARGET target,
                             Mutation::KIND kind,
-                            WTF::String url) {
-  ::blink::KURL parsed_url(url);
+                            std::string url) {
+  ::GURL parsed_url(url);
   std::unique_ptr<Mutation> mutation =
       std::make_unique<Mutation>(target, kind, std::move(parsed_url));
   DLOG(INFO) << "IPCFuzzer enqueue mutation: " << mutation->to_string();
@@ -33,9 +33,9 @@ std::unique_ptr<Mutation> MutationStore::dequeue_match(
     return nullptr;
   }
 
-  if (mutations_.at(0)->get_target() == target) {
-    std::unique_ptr<Mutation> mutation = std::move(mutations_.at(0));
-    mutations_.EraseAt(0);
+  if (mutations_.front()->get_target() == target) {
+    std::unique_ptr<Mutation> mutation = std::move(mutations_.front());
+    mutations_.erase(mutations_.begin());
     lock_.Release();
     return mutation;
   }
@@ -50,14 +50,14 @@ std::unique_ptr<Mutation> MutationStore::dequeue() {
     return nullptr;
   }
 
-  std::unique_ptr<Mutation> mutation = std::move(mutations_.at(0));
-  mutations_.EraseAt(0);
+  std::unique_ptr<Mutation> mutation = std::move(mutations_.front());
+  mutations_.erase(mutations_.begin());
   lock_.Release();
   return mutation;
 }
 
-WTF::String MutationStore::to_string() {
-  WTF::String result = "[";
+std::string MutationStore::to_string() {
+  std::string result = "[";
   lock_.Acquire();
   for (const auto& m : mutations_) {
     result = result + m->to_string();

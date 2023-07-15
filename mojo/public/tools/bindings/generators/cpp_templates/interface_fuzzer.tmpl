@@ -20,22 +20,22 @@
 {%-   for param in parameters %}
 {%-   if param.is_mutated  %}
 {%- if param.kind|cpp_wrapper_param_type == "const ::blink::KURL&" %}
-std::unique_ptr<const ::blink::KURL> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_kurl_hook({{prefix}}{{param.name}}_original);
+std::unique_ptr<const ::blink::KURL> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_kurl_hook({{prefix}}{{param.name}}_original);
 const ::blink::KURL& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const ::GURL&" %}
 std::unique_ptr<const ::GURL> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_gurl_hook({{prefix}}{{param.name}}_original);
 const ::GURL& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const ::net::SiteForCookies&" %}
-std::unique_ptr<const ::net::SiteForCookies> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_site_for_cookies_hook({{prefix}}{{param.name}}_original);
+std::unique_ptr<const ::net::SiteForCookies> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_site_for_cookies_hook({{prefix}}{{param.name}}_original);
 const ::net::SiteForCookies& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const ::scoped_refptr<const ::blink::SecurityOrigin>&" %}
-::scoped_refptr<const ::blink::SecurityOrigin> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_security_origin_hook({{prefix}}{{param.name}}_original);
+::scoped_refptr<const ::blink::SecurityOrigin> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_security_origin_hook({{prefix}}{{param.name}}_original);
 const ::scoped_refptr<const ::blink::SecurityOrigin>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const absl::optional<::blink::BlinkSchemefulSite>&" %}
-absl::optional<::blink::BlinkSchemefulSite> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_schemeful_site_hook({{prefix}}{{param.name}}_original);
+absl::optional<::blink::BlinkSchemefulSite> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_schemeful_site_hook({{prefix}}{{param.name}}_original);
 const absl::optional<::blink::BlinkSchemefulSite>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated.has_value()) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const ::blink::BlinkStorageKey&" %}
-std::unique_ptr<const ::blink::BlinkStorageKey> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_storage_key_hook({{prefix}}{{param.name}}_original);
+std::unique_ptr<const ::blink::BlinkStorageKey> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_storage_key_hook({{prefix}}{{param.name}}_original);
 const ::blink::BlinkStorageKey& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "const ::url::Origin&" %}
 std::unique_ptr<const ::url::Origin> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_origin_hook({{prefix}}{{param.name}}_original);
@@ -64,7 +64,8 @@ const ::url::Origin& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutate
 
 {%-   if insert_condition.bool  %}
 #include "base/logging.h"
-#include "third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer_core.h"
+#include "third_party/blink/renderer/modules/ipc_fuzzer/blink_ipc_fuzzer_core.h"
+#include "third_party/blink/public/common/ipc_fuzzer/ipc_fuzzer_core.h"
 {%-   endif %} {#- if insert_condition.bool #}
 {%- endmacro %}
 

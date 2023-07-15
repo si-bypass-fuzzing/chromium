@@ -260,6 +260,7 @@ source_set("common") {
     "//ui/shell_dialogs",
     "//url",
     "//url/ipc:url_ipc",
+    "//third_party/abseil-cpp:absl"
   ]
 
   defines = []

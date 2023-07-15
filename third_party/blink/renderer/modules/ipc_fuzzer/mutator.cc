@@ -12,10 +12,10 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
   std::unique_ptr<const KURL> mutated = nullptr;
   switch (mutation.get_kind()) {
     case Mutation::KIND::REPLACE_HOST:
-      mutated = url_replace_host(url, mutation.get_url());
+      mutated = url_replace_host(url, KURL(mutation.get_url()));
       break;
     case Mutation::KIND::REPLACE_WHOLE:
-      mutated = std::make_unique<const KURL>(mutation.get_url());
+      mutated = std::make_unique<const KURL>(KURL(mutation.get_url()));
       break;
   }
   // if (mutated != nullptr) {
@@ -32,11 +32,11 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
   switch (mutation.get_kind()) {
     case Mutation::KIND::REPLACE_HOST:
       mutated =
-          security_origin_replace_host(security_origin, mutation.get_url());
+          security_origin_replace_host(security_origin, KURL(mutation.get_url()));
       break;
     case Mutation::KIND::REPLACE_WHOLE:
       mutated = SecurityOrigin::CreateWithReferenceOrigin(
-          mutation.get_url(), nullptr);
+          KURL(mutation.get_url()), nullptr);
       break;
   }
   // if (mutated != nullptr) {
@@ -52,11 +52,11 @@ absl::optional<BlinkSchemefulSite> Mutator::mutate_schemeful_site(
   absl::optional<BlinkSchemefulSite> mutated = absl::nullopt;
   switch (mutation.get_kind()) {
     case Mutation::KIND::REPLACE_HOST:
-      mutated = schemeful_site_replace_host(schemeful_site, mutation.get_url());
+      mutated = schemeful_site_replace_host(schemeful_site, KURL(mutation.get_url()));
       break;
     case Mutation::KIND::REPLACE_WHOLE: {
       auto security_origin = SecurityOrigin::CreateWithReferenceOrigin(
-          mutation.get_url(), nullptr);
+          KURL(mutation.get_url()), nullptr);
       mutated = BlinkSchemefulSite(security_origin);
     } break;
   }
@@ -74,14 +74,14 @@ std::unique_ptr<const ::net::SiteForCookies> Mutator::mutate_site_for_cookies(
   switch (mutation.get_kind()) {
     case Mutation::KIND::REPLACE_HOST:
       mutated =
-          site_for_cookies_replace_host(site_for_cookies, mutation.get_url());
+          site_for_cookies_replace_host(site_for_cookies, KURL(mutation.get_url()));
       break;
     case Mutation::KIND::REPLACE_WHOLE:
       mutated = std::make_unique<const ::net::SiteForCookies>(
-          ::net::SiteForCookies::FromUrl(GURL(mutation.get_url())));
+          ::net::SiteForCookies::FromUrl(GURL(KURL(mutation.get_url()))));
       break;
   }
-  // if (mutated != nullptr) {
+  // if (mutated != nullptr) {KURL(mutation.get_url())
   //   DLOG(INFO) << "IPCFuzzer mutated: SiteForCookies "
   //              << mutated->ToDebugString();
   // }
@@ -95,13 +95,13 @@ std::unique_ptr<const BlinkStorageKey> Mutator::mutate_storage_key(
   std::unique_ptr<const BlinkStorageKey> mutated = nullptr;
   switch (mutation.get_kind()) {
     case Mutation::KIND::REPLACE_HOST:
-      mutated = storage_key_replace_host(storage_key, mutation.get_url());
+      mutated = storage_key_replace_host(storage_key, KURL(mutation.get_url()));
       break;
     case Mutation::KIND::REPLACE_WHOLE:
       if (storage_key.GetTopLevelSite().IsOpaque()) {
-        mutated = create_storage_key(mutation.get_url());
+        mutated = create_storage_key(KURL(mutation.get_url()));
       } else {
-        mutated = create_storage_key(mutation.get_url(),
+        mutated = create_storage_key(KURL(mutation.get_url()),
                                      storage_key.GetAncestorChainBit());
       }
       break;

@@ -1,8 +1,8 @@
-#include "third_party/blink/renderer/modules/ipc_fuzzer/mutation.h"
+#include "third_party/blink/public/common/ipc_fuzzer/mutation.h"
 
 namespace blink {
-WTF::String Mutation::to_string() const {
-  WTF::String target_str;
+std::string Mutation::to_string() const {
+  std::string target_str;
   switch (target_) {
     case Mutation::TARGET::URL:
       target_str = "URL";
@@ -21,7 +21,7 @@ WTF::String Mutation::to_string() const {
       break;
   }
 
-  WTF::String kind_str;
+  std::string kind_str;
   switch (kind_) {
     case Mutation::KIND::REPLACE_HOST:
       kind_str = "REPLACE_HOST";
@@ -31,10 +31,11 @@ WTF::String Mutation::to_string() const {
       break;
   }
 
-  WTF::String result = WTF::String("{'target':'") + target_str +
-                       WTF::String("', 'kind':'") + kind_str +
-                       WTF::String("', 'url':'") + url_.GetString() + WTF::String("'}");
+  std::string result = std::string("{'target':'") + target_str +
+                       std::string("', 'kind':'") + kind_str +
+                       std::string("', 'url':'") + url_.possibly_invalid_spec() +
+                       std::string("'}");
   return result;
 }
 
-}  // namespace ipc_fuzzer
+}  // namespace blink

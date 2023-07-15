@@ -290,6 +290,9 @@ source_set("common") {
     "widget/device_emulation_params_mojom_traits.cc",
     "widget/visual_properties.cc",
     "widget/visual_properties_mojom_traits.cc",
+    "ipc_fuzzer/mutation.cc",
+    "ipc_fuzzer/mutation_store.cc",
+    "ipc_fuzzer/ipc_fuzzer_core.cc",
   ]
 
   sources += get_target_outputs(":make_generated_document_policy_features")
