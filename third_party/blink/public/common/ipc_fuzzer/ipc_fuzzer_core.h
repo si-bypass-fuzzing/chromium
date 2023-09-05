@@ -7,8 +7,14 @@
 #include "base/memory/singleton.h"
 #include "third_party/blink/public/common/ipc_fuzzer/mutation.h"
 #include "third_party/blink/public/common/ipc_fuzzer/mutation_store.h"
-#include "url/origin.h"
 #include "url/gurl.h"
+#include "url/origin.h"
+// #include "content/common/frame.mojom.h"
+#include "services/network/public/mojom/url_request.mojom.h"
+#include "third_party/blink/public/mojom/fetch/fetch_api_request.mojom.h"
+#include "third_party/blink/public/mojom/frame/remote_frame.mojom.h"
+#include "content/common/frame.mojom.h"
+
 // #include "net/cookies/site_for_cookies.h"
 // #include "third_party/blink/renderer/modules/ipc_fuzzer/url_store.h"
 // #include "third_party/blink/renderer/platform/network/blink_schemeful_site.h"
@@ -46,24 +52,36 @@ class IPCFuzzerCore {
 
   // fuzzer hooks
 
-//   std::unique_ptr<const KURL> mutate_kurl_hook(const KURL& url);
+  //   std::unique_ptr<const KURL> mutate_kurl_hook(const KURL& url);
 
   std::unique_ptr<const ::GURL> mutate_gurl_hook(const ::GURL& url);
 
-//   ::scoped_refptr<const SecurityOrigin> mutate_security_origin_hook(
-//       const ::scoped_refptr<const SecurityOrigin>& security_origin);
+  //   ::scoped_refptr<const SecurityOrigin> mutate_security_origin_hook(
+  //       const ::scoped_refptr<const SecurityOrigin>& security_origin);
 
-//   absl::optional<BlinkSchemefulSite> mutate_schemeful_site_hook(
-//       const absl::optional<BlinkSchemefulSite>& schemeful_site);
+  //   absl::optional<BlinkSchemefulSite> mutate_schemeful_site_hook(
+  //       const absl::optional<BlinkSchemefulSite>& schemeful_site);
 
-//   std::unique_ptr<const ::net::SiteForCookies> mutate_site_for_cookies_hook(
-//       const ::net::SiteForCookies& site_for_cookies);
+  //   std::unique_ptr<const ::net::SiteForCookies>
+  //   mutate_site_for_cookies_hook(
+  //       const ::net::SiteForCookies& site_for_cookies);
 
-//   std::unique_ptr<const BlinkStorageKey> mutate_storage_key_hook(
-//       const BlinkStorageKey& storage_key);
+  //   std::unique_ptr<const BlinkStorageKey> mutate_storage_key_hook(
+  //       const BlinkStorageKey& storage_key);
 
   std::unique_ptr<const ::url::Origin> mutate_origin_hook(
       const ::url::Origin& origin);
+
+  void mutate_open_url_params_ptr_hook(::blink::mojom::OpenURLParamsPtr& ptr);
+  void mutate_fetch_api_request_ptr_hook(
+      ::blink::mojom::FetchAPIRequestPtr& ptr);
+
+  void mutate_trusted_url_request_params_ptr_hook(
+      ::network::mojom::TrustedUrlRequestParamsPtr& ptr);
+  void mutate_url_request_ptr_hook(::network::mojom::URLRequestPtr& ptr);
+
+  void mutate_create_new_window_params_ptr_hook(::content::mojom::CreateNewWindowParamsPtr& ptr);
+
 
  private:
   IPCFuzzerCore();

@@ -54,7 +54,7 @@
 #include "{{header}}"
 {%- endfor %}
 
-{{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array, variant)}}
+{{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array, variant, "obj")}}
 
 {%- macro namespace_begin() %}
 {%-   for namespace in namespaces_as_array %}

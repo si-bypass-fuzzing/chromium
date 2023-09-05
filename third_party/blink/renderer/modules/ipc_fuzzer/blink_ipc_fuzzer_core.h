@@ -14,6 +14,10 @@
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"
 #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
 
+#include "third_party/blink/public/mojom/frame/remote_frame.mojom-blink.h"
+#include "third_party/blink/public/mojom/fetch/fetch_api_request.mojom-blink.h"
+#include "services/network/public/mojom/url_request.mojom-blink.h"
+
 namespace blink {
 class BlinkIPCFuzzerCore {
  public:
@@ -49,6 +53,15 @@ class BlinkIPCFuzzerCore {
 
   //   std::unique_ptr<const ::url::Origin> mutate_origin_hook(
   //       const ::url::Origin& origin);
+
+  static void mutate_open_url_params_ptr_hook(::blink::mojom::blink::OpenURLParamsPtr& ptr);
+  static void mutate_fetch_api_request_ptr_hook(::blink::mojom::blink::FetchAPIRequestPtr& ptr);
+  static void mutate_fetch_url_request_ptr_hook(::network::mojom::blink::URLRequestPtr& ptr);
+  static void mutate_fetch_trusted_request_params_ptr_hook(::network::mojom::blink::TrustedUrlRequestParamsPtr& ptr);
+
+  static std::unique_ptr<const ::network::ResourceRequest> mutate_ressource_request_hook(const ::network::ResourceRequest& request);
+
+
 
  private:
 };

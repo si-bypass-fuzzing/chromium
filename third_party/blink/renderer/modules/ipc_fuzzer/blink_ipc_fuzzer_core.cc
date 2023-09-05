@@ -135,6 +135,38 @@ BlinkIPCFuzzerCore::mutate_storage_key_hook(
   return Mutator::mutate_storage_key(storage_key, *mutation);
 }
 
+void BlinkIPCFuzzerCore::mutate_open_url_params_ptr_hook(
+    ::blink::mojom::blink::OpenURLParamsPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
+}
+
+void BlinkIPCFuzzerCore::mutate_fetch_api_request_ptr_hook(
+    ::blink::mojom::blink::FetchAPIRequestPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted FetchAPIRequest " << ptr->url;
+}
+
+void BlinkIPCFuzzerCore::mutate_fetch_url_request_ptr_hook(
+    ::network::mojom::blink::URLRequestPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
+}
+
+void BlinkIPCFuzzerCore::mutate_fetch_trusted_request_params_ptr_hook(
+    ::network::mojom::blink::TrustedUrlRequestParamsPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
+}
+
+std::unique_ptr<const ::network::ResourceRequest>
+BlinkIPCFuzzerCore::mutate_ressource_request_hook(
+    const ::network::ResourceRequest& request) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted ResourceRequest";
+  return nullptr;
+}
+
 // std::unique_ptr<const ::url::Origin> BlinkIPCFuzzerCore::mutate_origin_hook(
 //     const ::url::Origin& origin) {
 //   // DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: Origin " <<

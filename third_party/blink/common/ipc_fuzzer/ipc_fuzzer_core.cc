@@ -184,6 +184,41 @@ std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
   return nullptr;
 }
 
+void IPCFuzzerCore::mutate_create_new_window_params_ptr_hook(
+    ::content::mojom::CreateNewWindowParamsPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "IPCFuzzerCore intercepted CreateNewWindowParamsPtr "
+              << ptr->target_url;
+}
+
+void IPCFuzzerCore::mutate_open_url_params_ptr_hook(
+    ::blink::mojom::OpenURLParamsPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "IPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
+
+  // ::blink::mojom::OpenURLParamsPtr mutated = ptr.Clone();
+
+  // return std::make_unique<::blink::mojom::OpenURLParamsPtr>(ptr.Clone());
+  // return nullptr;
+}
+
+void IPCFuzzerCore::mutate_fetch_api_request_ptr_hook(
+    ::blink::mojom::FetchAPIRequestPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "IPCFuzzerCore intercepted FetchAPIRequestPtr " << ptr->url;
+}
+
+void IPCFuzzerCore::mutate_trusted_url_request_params_ptr_hook(
+    ::network::mojom::TrustedUrlRequestParamsPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "IPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
+}
+void IPCFuzzerCore::mutate_url_request_ptr_hook(
+    ::network::mojom::URLRequestPtr& ptr) {
+  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
+  DLOG(ERROR) << "IPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
+}
+
 bool IPCFuzzerCore::check_isolation(const std::string& schemeful_site) {
   lock_.Acquire();
   if (locked_site_.has_value()) {

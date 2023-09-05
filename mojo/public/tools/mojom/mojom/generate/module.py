@@ -1121,18 +1121,23 @@ class Parameter:
       return True
     if self.kind.mojom_name == 'StorageKey' and self.kind.module.mojom_namespace == 'blink.mojom':
       return True
+    if self.kind.mojom_name == "OpenURLParams" and self.kind.module.mojom_namespace == "blink.mojom":
+      return True
+    if self.kind.mojom_name == "FetchAPIRequest" and self.kind.module.mojom_namespace == "blink.mojom":
+      return True # probably not relevant
+    if self.kind.mojom_name == "TrustedUrlRequestParams" and self.kind.module.mojom_namespace == "network.mojom":
+      return True
+    if self.kind.mojom_name == "URLRequest" and self.kind.module.mojom_namespace == "network.mojom":
+      return True
+    if self.kind.mojom_name == "CreateNewWindowParams" and self.kind.module.mojom_namespace == "content.mojom":
+      return True
     
     return False
   
   @property
   def is_interesting(self):
-    if self.kind.mojom_name == "OpenURLParams" and self.kind.module.mojom_namespace == "blink.mojom":
-      return True
-    if self.kind.mojom_name == "FetchAPIRequest" and self.kind.module.mojom_namespace == "blink.mojom":
-      return True # probably not relevant
-    if self.kind.mojom_name == "CommonNavigationParams" and self.kind.module.mojom_namespace == "blink.mojom":
-      return True
-    
+    # if self.kind.mojom_name == "CommonNavigationParams" and self.kind.module.mojom_namespace == "blink.mojom":
+    #   return True
     return False
 
   def __eq__(self, rhs):
