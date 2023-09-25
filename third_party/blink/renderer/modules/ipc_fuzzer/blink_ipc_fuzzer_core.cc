@@ -22,7 +22,7 @@ namespace blink {
 // }
 
 // BlinkIPCFuzzerCore::BlinkIPCFuzzerCore() {
-//   DLOG(INFO) << "RENDERER PROCESS";
+//   LOG(INFO) << "RENDERER PROCESS";
 //   sigignore(SIGTERM);
 // }
 
@@ -30,7 +30,7 @@ namespace blink {
 
 // todo ignore kill signals
 void BlinkIPCFuzzerCore::send_detach() {
-  // DLOG(INFO) << "send detach message to browser";
+  // LOG(INFO) << "send detach message to browser";
 }
 
 // void BlinkIPCFuzzerCore::deactivate_checks() {
@@ -45,7 +45,7 @@ void BlinkIPCFuzzerCore::enqueue_mutation(Mutation::TARGET target,
 
 std::unique_ptr<const KURL> BlinkIPCFuzzerCore::mutate_kurl_hook(
     const KURL& url) {
-  // DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: KURL " << url;
+  // LOG(INFO) << "BlinkIPCFuzzerCore intercept value: KURL " << url;
   std::unique_ptr<Mutation> mutation =
       IPCFuzzerCore::GetInstance()->url_mutation_store_.dequeue();
 
@@ -58,7 +58,7 @@ std::unique_ptr<const KURL> BlinkIPCFuzzerCore::mutate_kurl_hook(
 
 // std::unique_ptr<const GURL> BlinkIPCFuzzerCore::mutate_gurl_hook(const
 // ::GURL& url) {
-//   // DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: GURL " << url;
+//   // LOG(INFO) << "BlinkIPCFuzzerCore intercept value: GURL " << url;
 
 //   // todo
 
@@ -69,7 +69,7 @@ std::unique_ptr<const KURL> BlinkIPCFuzzerCore::mutate_kurl_hook(
 BlinkIPCFuzzerCore::mutate_security_origin_hook(
     const ::scoped_refptr<const SecurityOrigin>& security_origin) {
   // if (security_origin != nullptr) {
-  //   DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: SecurityOrigin "
+  //   LOG(INFO) << "BlinkIPCFuzzerCore intercept value: SecurityOrigin "
   //              << security_origin->ToString();
   // }
 
@@ -87,7 +87,7 @@ absl::optional<BlinkSchemefulSite>
 BlinkIPCFuzzerCore::mutate_schemeful_site_hook(
     const absl::optional<BlinkSchemefulSite>& schemeful_site) {
   // if (schemeful_site.has_value()) {
-  //   DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: BlinkSchemefulSite "
+  //   LOG(INFO) << "BlinkIPCFuzzerCore intercept value: BlinkSchemefulSite "
   //              << schemeful_site.value().GetDebugString();
   // }
 
@@ -106,7 +106,7 @@ BlinkIPCFuzzerCore::mutate_schemeful_site_hook(
 std::unique_ptr<const ::net::SiteForCookies>
 BlinkIPCFuzzerCore::mutate_site_for_cookies_hook(
     const ::net::SiteForCookies& site_for_cookies) {
-  // DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: SiteForCookies "
+  // LOG(INFO) << "BlinkIPCFuzzerCore intercept value: SiteForCookies "
   //            << site_for_cookies.ToDebugString();
 
   std::unique_ptr<Mutation> mutation =
@@ -122,7 +122,7 @@ BlinkIPCFuzzerCore::mutate_site_for_cookies_hook(
 std::unique_ptr<const BlinkStorageKey>
 BlinkIPCFuzzerCore::mutate_storage_key_hook(
     const BlinkStorageKey& storage_key) {
-  // DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: BlinkStorageKey "
+  // LOG(INFO) << "BlinkIPCFuzzerCore intercept value: BlinkStorageKey "
   //            << storage_key.ToDebugString();
 
   std::unique_ptr<Mutation> mutation =
@@ -137,39 +137,34 @@ BlinkIPCFuzzerCore::mutate_storage_key_hook(
 
 void BlinkIPCFuzzerCore::mutate_open_url_params_ptr_hook(
     ::blink::mojom::blink::OpenURLParamsPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
 }
 
 void BlinkIPCFuzzerCore::mutate_fetch_api_request_ptr_hook(
     ::blink::mojom::blink::FetchAPIRequestPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted FetchAPIRequest " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted FetchAPIRequest " << ptr->url;
 }
 
 void BlinkIPCFuzzerCore::mutate_fetch_url_request_ptr_hook(
     ::network::mojom::blink::URLRequestPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
 }
 
 void BlinkIPCFuzzerCore::mutate_fetch_trusted_request_params_ptr_hook(
     ::network::mojom::blink::TrustedUrlRequestParamsPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
 }
 
 std::unique_ptr<const ::network::ResourceRequest>
 BlinkIPCFuzzerCore::mutate_ressource_request_hook(
     const ::network::ResourceRequest& request) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "BlinkIPCFuzzerCore intercepted ResourceRequest";
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted ResourceRequest";
   return nullptr;
 }
 
 // std::unique_ptr<const ::url::Origin> BlinkIPCFuzzerCore::mutate_origin_hook(
 //     const ::url::Origin& origin) {
-//   // DLOG(INFO) << "BlinkIPCFuzzerCore intercept value: Origin " <<
+//   // LOG(INFO) << "BlinkIPCFuzzerCore intercept value: Origin " <<
 //   // origin.Serialize();
 
 //   // todo

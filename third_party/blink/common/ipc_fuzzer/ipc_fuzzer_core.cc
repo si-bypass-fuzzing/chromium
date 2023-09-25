@@ -28,7 +28,7 @@ IPCFuzzerCore::IPCFuzzerCore()
       storage_key_mutation_store_(),
       lock_(),
       locked_site_(absl::nullopt) {
-  DLOG(INFO) << "RENDERER PROCESS";
+  LOG(INFO) << "RENDERER PROCESS";
   sigignore(SIGTERM);
 }
 
@@ -36,7 +36,7 @@ IPCFuzzerCore::~IPCFuzzerCore() = default;
 
 // todo ignore kill signals
 void IPCFuzzerCore::send_detach() {
-  // DLOG(INFO) << "send detach message to browser";
+  // LOG(INFO) << "send detach message to browser";
 }
 
 // void IPCFuzzerCore::register_document(const KURL& url) {
@@ -86,7 +86,7 @@ void IPCFuzzerCore::enqueue_mutation(Mutation::TARGET target,
 
 // std::unique_ptr<const KURL> IPCFuzzerCore::mutate_kurl_hook(const KURL& url)
 // {
-//   // DLOG(INFO) << "IPCFuzzerCore intercept value: KURL " << url;
+//   // LOG(INFO) << "IPCFuzzerCore intercept value: KURL " << url;
 //   std::unique_ptr<Mutation> mutation = url_mutation_store_.dequeue();
 
 //   if (mutation == nullptr) {
@@ -98,7 +98,7 @@ void IPCFuzzerCore::enqueue_mutation(Mutation::TARGET target,
 
 std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
     const ::GURL& url) {
-  // DLOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
+  // LOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
 
   // todoGURL
 
@@ -109,7 +109,7 @@ std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
 // IPCFuzzerCore::mutate_security_origin_hook(
 //     const ::scoped_refptr<const SecurityOrigin>& security_origin) {
 //   // if (security_origin != nullptr) {
-//   //   DLOG(INFO) << "IPCFuzzerCore intercept value: SecurityOrigin "
+//   //   LOG(INFO) << "IPCFuzzerCore intercept value: SecurityOrigin "
 //   //              << security_origin->ToString();
 //   // }
 
@@ -126,7 +126,7 @@ std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
 // absl::optional<BlinkSchemefulSite> IPCFuzzerCore::mutate_schemeful_site_hook(
 //     const absl::optional<BlinkSchemefulSite>& schemeful_site) {
 //   // if (schemeful_site.has_value()) {
-//   //   DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkSchemefulSite "
+//   //   LOG(INFO) << "IPCFuzzerCore intercept value: BlinkSchemefulSite "
 //   //              << schemeful_site.value().GetDebugString();
 //   // }
 
@@ -146,7 +146,7 @@ std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
 // std::unique_ptr<const ::net::SiteForCookies>
 // IPCFuzzerCore::mutate_site_for_cookies_hook(
 //     const ::net::SiteForCookies& site_for_cookies) {
-//   // DLOG(INFO) << "IPCFuzzerCore intercept value: SiteForCookies "
+//   // LOG(INFO) << "IPCFuzzerCore intercept value: SiteForCookies "
 //   //            << site_for_cookies.ToDebugString();
 
 //   std::unique_ptr<Mutation> mutation =
@@ -162,7 +162,7 @@ std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
 // std::unique_ptr<const BlinkStorageKey>
 // IPCFuzzerCore::mutate_storage_key_hook(
 //     const BlinkStorageKey& storage_key) {
-//   // DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkStorageKey "
+//   // LOG(INFO) << "IPCFuzzerCore intercept value: BlinkStorageKey "
 //   //            << storage_key.ToDebugString();
 
 //   std::unique_ptr<Mutation> mutation = storage_key_mutation_store_.dequeue();
@@ -176,7 +176,7 @@ std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
 
 std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
     const ::url::Origin& origin) {
-  // DLOG(INFO) << "IPCFuzzerCore intercept value: Origin " <<
+  // LOG(INFO) << "IPCFuzzerCore intercept value: Origin " <<
   // origin.Serialize();
 
   // todo
@@ -186,15 +186,13 @@ std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
 
 void IPCFuzzerCore::mutate_create_new_window_params_ptr_hook(
     ::content::mojom::CreateNewWindowParamsPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "IPCFuzzerCore intercepted CreateNewWindowParamsPtr "
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted CreateNewWindowParamsPtr "
               << ptr->target_url;
 }
 
 void IPCFuzzerCore::mutate_open_url_params_ptr_hook(
     ::blink::mojom::OpenURLParamsPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "IPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
 
   // ::blink::mojom::OpenURLParamsPtr mutated = ptr.Clone();
 
@@ -204,29 +202,27 @@ void IPCFuzzerCore::mutate_open_url_params_ptr_hook(
 
 void IPCFuzzerCore::mutate_fetch_api_request_ptr_hook(
     ::blink::mojom::FetchAPIRequestPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "IPCFuzzerCore intercepted FetchAPIRequestPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted FetchAPIRequestPtr " << ptr->url;
 }
 
 void IPCFuzzerCore::mutate_trusted_url_request_params_ptr_hook(
     ::network::mojom::TrustedUrlRequestParamsPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "IPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
 }
 void IPCFuzzerCore::mutate_url_request_ptr_hook(
     ::network::mojom::URLRequestPtr& ptr) {
-  DLOG(ERROR) << "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!";
-  DLOG(ERROR) << "IPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
 }
 
 bool IPCFuzzerCore::check_isolation(const std::string& schemeful_site) {
   lock_.Acquire();
   if (locked_site_.has_value()) {
     if (locked_site_.value() == schemeful_site) {
+      LOG(INFO) << "CHECK LOCK " << schemeful_site;
       lock_.Release();
       return false;
     } else {
-      DLOG(INFO) << "[blink] [UXSS] " << schemeful_site << " "
+      LOG(ERROR) << "[blink] [UXSS] " << schemeful_site << " "
                  << locked_site_.value();
       lock_.Release();
       return true;
@@ -235,7 +231,7 @@ bool IPCFuzzerCore::check_isolation(const std::string& schemeful_site) {
   } else {
     locked_site_ = schemeful_site;
     lock_.Release();
-    DLOG(INFO) << "LOCK " << schemeful_site;
+    LOG(INFO) << "LOCK " << schemeful_site;
     return false;
   }
 }

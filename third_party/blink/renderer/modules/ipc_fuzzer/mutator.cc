@@ -19,7 +19,7 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
       break;
   }
   // if (mutated != nullptr) {
-  //   DLOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
+  //   LOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
   // }
   return mutated;
 }
@@ -40,7 +40,7 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
       break;
   }
   // if (mutated != nullptr) {
-  //   DLOG(INFO) << "IPCFuzzer mutated: SecurityOrigin " << mutated->ToString();
+  //   LOG(INFO) << "IPCFuzzer mutated: SecurityOrigin " << mutated->ToString();
   // }
   return mutated;
 }
@@ -61,7 +61,7 @@ absl::optional<BlinkSchemefulSite> Mutator::mutate_schemeful_site(
     } break;
   }
   // if (mutated.has_value()) {
-  //   DLOG(INFO) << "IPCFuzzer mutated: BlinkSchemefulSite "
+  //   LOG(INFO) << "IPCFuzzer mutated: BlinkSchemefulSite "
   //              << mutated.value().GetDebugString();
   // }
   return mutated;
@@ -82,7 +82,7 @@ std::unique_ptr<const ::net::SiteForCookies> Mutator::mutate_site_for_cookies(
       break;
   }
   // if (mutated != nullptr) {KURL(mutation.get_url())
-  //   DLOG(INFO) << "IPCFuzzer mutated: SiteForCookies "
+  //   LOG(INFO) << "IPCFuzzer mutated: SiteForCookies "
   //              << mutated->ToDebugString();
   // }
   return mutated;
@@ -107,7 +107,7 @@ std::unique_ptr<const BlinkStorageKey> Mutator::mutate_storage_key(
       break;
   }
   // if (mutated != nullptr) {
-  //   DLOG(INFO) << "IPCFuzzer mutated: BlinkStorageKey "
+  //   LOG(INFO) << "IPCFuzzer mutated: BlinkStorageKey "
   //              << mutated->ToDebugString();
   // }
   return mutated;
@@ -152,7 +152,7 @@ std::unique_ptr<KURL> Mutator::url_replace_inner_host(
   KURL inner_url(url_str);
 
   // if (inner_url.IsNull() || inner_url.IsEmpty()) {
-  //   DLOG(INFO) << "IPCFuzzer mutating inner url failed";
+  //   LOG(INFO) << "IPCFuzzer mutating inner url failed";
   //   return nullptr;
   // }
 
@@ -279,11 +279,11 @@ std::unique_ptr<BlinkStorageKey> Mutator::create_storage_key(
 
 bool Mutator::can_replace_host(const KURL& url) {
   if (url.IsNull()) {
-    // DLOG(INFO) << "IPCFuzzer KURL is null";
+    // LOG(INFO) << "IPCFuzzer KURL is null";
     return false;
   }
   if (url.IsEmpty()) {
-    // DLOG(INFO) << "IPCFuzzer KURL is empty";
+    // LOG(INFO) << "IPCFuzzer KURL is empty";
     return false;
   }
   if (!url.CanSetHostOrPort() || url.ProtocolIs("blob") ||

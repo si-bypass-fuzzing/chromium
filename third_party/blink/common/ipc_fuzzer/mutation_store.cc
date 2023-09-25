@@ -11,7 +11,7 @@ void MutationStore::enqueue(Mutation::TARGET target,
   ::GURL parsed_url(url);
   std::unique_ptr<Mutation> mutation =
       std::make_unique<Mutation>(target, kind, std::move(parsed_url));
-  DLOG(INFO) << "IPCFuzzer enqueue mutation: " << mutation->to_string();
+  LOG(INFO) << "IPCFuzzer enqueue mutation: " << mutation->to_string();
 
   lock_.Acquire();
   mutations_.push_back(std::move(mutation));
@@ -19,7 +19,7 @@ void MutationStore::enqueue(Mutation::TARGET target,
 }
 
 void MutationStore::enqueue(Mutation mutation) {
-  DLOG(INFO) << "IPCFuzzer enqueue mutation: " << mutation.to_string();
+  LOG(INFO) << "IPCFuzzer enqueue mutation: " << mutation.to_string();
   lock_.Acquire();
   mutations_.emplace_back(std::make_unique<Mutation>(std::move(mutation)));
   lock_.Release();

@@ -53,9 +53,9 @@ const ::url::Origin& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutate
 ::blink::IPCFuzzerCore::GetInstance()->mutate_trusted_url_request_params_ptr_hook({{prefix}}{{param.name}});
 {%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::TrustedUrlRequestParamsPtr" -%}
 ::blink::BlinkIPCFuzzerCore::mutate_trusted_url_request_params_ptr_hook({{prefix}}{{param.name}});
-{%- elif param.kind|cpp_wrapper_param_type == "::network::mojom::OpenURLParamsPtr" -%}
+{%- elif param.kind|cpp_wrapper_param_type == "::network::mojom::URLRequestPtr" -%}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_url_request_ptr_hook({{prefix}}{{param.name}});
-{%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::OpenURLParamsPtr" -%}
+{%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::URLRequestPtr" -%}
 ::blink::BlinkIPCFuzzerCore::mutate_url_request_ptr_hook({{prefix}}{{param.name}});
 {%- elif param.kind|cpp_wrapper_param_type == "const ::network::ResourceRequest&" -%}
 std::unique_ptr<const ::network::ResourceRequest> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_ressource_request_hook({{prefix}}{{param.name}}_original);

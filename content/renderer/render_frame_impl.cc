@@ -6431,7 +6431,7 @@ void RenderFrameImpl::ResetMembersUsedForDurationOfCommit() {
 }
 
 void RenderFrameImpl::simulate_detach(){
-  signal(SIGTERM, SIG_IGN);
+  // signal(SIGTERM, SIG_IGN);
   // GetFrameHost()->Detach();
   // GetLocalFrameHostRemote().Detach();
 }

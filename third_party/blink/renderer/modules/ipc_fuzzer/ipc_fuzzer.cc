@@ -9,7 +9,7 @@
 
 namespace blink {
 void IPCFuzzer::send_detach(ExecutionContext* context) {
-  DLOG(INFO) << "detach frame";
+  LOG(INFO) << "detach frame";
   BlinkIPCFuzzerCore::send_detach();
   auto* window = DynamicTo<LocalDOMWindow>(context);
   // window->GetFrame()->GetLocalFrameHostRemote().Detach();
