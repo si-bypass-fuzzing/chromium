@@ -1,7 +1,7 @@
 {%- import "interface_macros.tmpl" as interface_macros %}
 
 {# "::network::mojom::blink::NetworkContext" #}
-{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "::blink::mojom::blink::LocalFrameHost", "::content::mojom::FrameHost", "::blink::mojom::blink::BackgroundFetchService"] %}
+{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "::blink::mojom::blink::LocalFrameHost", "::content::mojom::FrameHost", "::blink::mojom::blink::BackgroundFetchService", "::content::mojom::NavigationClient"] %}
 {%- set other_classes = ["::content_settings::mojom::ContentSettingsManager"] %}
 
 {%- macro insert_fuzzer_hook(qualified_class_name, prefix, parameters, method_name) %}
@@ -62,6 +62,8 @@ std::unique_ptr<const ::network::ResourceRequest> {{prefix}}{{param.name}}_mutat
 const ::network::ResourceRequest& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "CreateNewWindowParamsPtr" -%}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_create_new_window_params_ptr_hook({{prefix}}{{param.name}});
+{%- elif param.kind|cpp_wrapper_param_type == "DidCommitProvisionalLoadParamsPtr" %}
+::blink::IPCFuzzerCore::GetInstance()->mutate_did_commit_provisional_load_params_ptr_hook({{prefix}}{{param.name}});
 {%- else -%}
 DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
 {%- endif %}
@@ -138,3 +140,34 @@ DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
 {{interface_macros.declare_sync_method_params(prefix, method)}}
 {%- endif %}
 {%- endmacro -%}
+
+
+
+
+
+
+{%- macro insert_fuzzer_return_hook(qualified_class_name, prefix, parameters) %}
+// {{qualified_class_name}}
+
+{# log all IPC calls that have interesting parameters #}
+{%-   for param in parameters %}
+{%-   if param.is_mutated or param.is_interesting  %}
+{# DLOG(INFO) << "PARAM {{qualified_class_name}}::{{method_name}}() - {{param.kind|cpp_wrapper_param_type}} {{prefix}}{{param.name}}"; #}
+{%-   endif %}
+{%-   endfor %}
+
+{%- if qualified_class_name in classes_to_fuzz %}
+// FUZZME
+{# DLOG(INFO) << "IPCFuzzer intercept function: {{qualified_class_name}}::{{method_name}}()"; #}
+{%-   for param in parameters %}
+{# /* {{param.kind|cpp_wrapper_param_type}} */ #}
+{%-   if param.is_mutated_return  %}
+{%- if param.kind|cpp_wrapper_param_type == "DidCommitProvisionalLoadParamsPtr" %}
+::blink::IPCFuzzerCore::GetInstance()->mutate_did_commit_provisional_load_params_ptr_hook({{prefix}}{{param.name}});
+{%- else -%}
+DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
+{%- endif %}
+{%-   endif %}
+{%-   endfor %}
+{%-   endif %} {#- if qualified_class_name in classes_to_fuzz #}
+{%- endmacro %}

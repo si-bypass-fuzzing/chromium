@@ -10,8 +10,8 @@ blink_modules_sources("ipc_fuzzer") {
     # "mutation.h",
     # "mutation_store.cc",
     # "mutation_store.h",
-    "mutator.cc",
-    "mutator.h",
+    "blink_mutator.cc",
+    "blink_mutator.h",
     # "url_store.cc",
     # "url_store.h",
   ]

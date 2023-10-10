@@ -5,7 +5,7 @@
 #include <csignal>
 #include "base/logging.h"
 #include "base/memory/singleton.h"
-#include "third_party/blink/renderer/modules/ipc_fuzzer/mutator.h"
+#include "third_party/blink/renderer/modules/ipc_fuzzer/blink_mutator.h"
 #include "url/gurl.h"
 
 // #include "third_party/blink/public/common/navigation/navigation_params.h"
@@ -53,7 +53,7 @@ std::unique_ptr<const KURL> BlinkIPCFuzzerCore::mutate_kurl_hook(
     return nullptr;
   }
 
-  return Mutator::mutate_url(url, *mutation);
+  return BlinkMutator::mutate_url(url, *mutation);
 }
 
 // std::unique_ptr<const GURL> BlinkIPCFuzzerCore::mutate_gurl_hook(const
@@ -80,7 +80,7 @@ BlinkIPCFuzzerCore::mutate_security_origin_hook(
     return nullptr;
   }
 
-  return Mutator::mutate_security_origin(security_origin, *mutation);
+  return BlinkMutator::mutate_security_origin(security_origin, *mutation);
 }
 
 absl::optional<BlinkSchemefulSite>
@@ -100,7 +100,7 @@ BlinkIPCFuzzerCore::mutate_schemeful_site_hook(
     return absl::nullopt;
   }
 
-  return Mutator::mutate_schemeful_site(schemeful_site, *mutation);
+  return BlinkMutator::mutate_schemeful_site(schemeful_site, *mutation);
 }
 
 std::unique_ptr<const ::net::SiteForCookies>
@@ -116,7 +116,7 @@ BlinkIPCFuzzerCore::mutate_site_for_cookies_hook(
     return nullptr;
   }
 
-  return Mutator::mutate_site_for_cookies(site_for_cookies, *mutation);
+  return BlinkMutator::mutate_site_for_cookies(site_for_cookies, *mutation);
 }
 
 std::unique_ptr<const BlinkStorageKey>
@@ -132,27 +132,44 @@ BlinkIPCFuzzerCore::mutate_storage_key_hook(
     return nullptr;
   }
 
-  return Mutator::mutate_storage_key(storage_key, *mutation);
+  return BlinkMutator::mutate_storage_key(storage_key, *mutation);
 }
 
 void BlinkIPCFuzzerCore::mutate_open_url_params_ptr_hook(
     ::blink::mojom::blink::OpenURLParamsPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
+  // LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted OpenURLParamsPtr "
+  //            << ptr->url;
+
+  std::unique_ptr<Mutation> mutation =
+      IPCFuzzerCore::GetInstance()->url_mutation_store_.dequeue();
+
+  if (mutation != nullptr) {
+    ptr->url = *BlinkMutator::mutate_url(ptr->url, *mutation);
+  }
+
+  mutation = IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
+
+  if (mutation != nullptr) {
+    ptr->initiator_origin = BlinkMutator::mutate_security_origin(ptr->initiator_origin, *mutation);
+  }
 }
 
 void BlinkIPCFuzzerCore::mutate_fetch_api_request_ptr_hook(
     ::blink::mojom::blink::FetchAPIRequestPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted FetchAPIRequest " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted FetchAPIRequest "
+             << ptr->url;
 }
 
 void BlinkIPCFuzzerCore::mutate_fetch_url_request_ptr_hook(
     ::network::mojom::blink::URLRequestPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted URLRequestPtr "
+             << ptr->url;
 }
 
 void BlinkIPCFuzzerCore::mutate_fetch_trusted_request_params_ptr_hook(
     ::network::mojom::blink::TrustedUrlRequestParamsPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
+  LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted "
+                "TrustedUrlRequestParamsPtr";
 }
 
 std::unique_ptr<const ::network::ResourceRequest>

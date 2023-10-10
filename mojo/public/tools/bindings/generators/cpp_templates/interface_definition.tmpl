@@ -408,6 +408,8 @@ bool {{class_name}}_{{method.name}}_ForwardToCallback::Accept(
 
 void {{class_name}}_{{method.name}}_ProxyToResponder::Run(
     {{interface_macros.declare_params("in_", method.response_parameters)}}) {
+
+{{interface_fuzzer.insert_fuzzer_return_hook(qualified_class_name,"in_", method.response_parameters)}}
 #if BUILDFLAG(MOJO_TRACE_ENABLED)
 {%-     set event_name = "Send reply %s::%s::%s"
 		% (namespace_as_string, class_name, method.name) %}

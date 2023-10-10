@@ -326,6 +326,7 @@ source_set("headers") {
     "ipc_fuzzer/mutation.h",
     "ipc_fuzzer/mutation_store.h",
     "ipc_fuzzer/ipc_fuzzer_core.h",
+    "ipc_fuzzer/mutator.h",
   ]
 
   sources += get_target_outputs(":make_generated_origin_trial_feature")

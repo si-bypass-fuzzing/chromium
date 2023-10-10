@@ -12,7 +12,7 @@
 #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
 
 namespace blink {
-class Mutator {
+class BlinkMutator {
  public:
   static std::unique_ptr<const KURL> mutate_url(
       const KURL& url,

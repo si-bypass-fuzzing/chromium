@@ -1,6 +1,8 @@
 // COPYRIGHT 2023 Jan Niklas Drescher
 
 #include "third_party/blink/public/common/ipc_fuzzer/ipc_fuzzer_core.h"
+#include "third_party/blink/public/common/ipc_fuzzer/mutator.h"
+
 // #include <csignal>
 #include <csignal>
 #include "base/logging.h"
@@ -186,13 +188,15 @@ std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
 
 void IPCFuzzerCore::mutate_create_new_window_params_ptr_hook(
     ::content::mojom::CreateNewWindowParamsPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted CreateNewWindowParamsPtr "
-              << ptr->target_url;
+  // LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted
+  // CreateNewWindowParamsPtr "
+  //             << ptr->target_url;
 }
 
 void IPCFuzzerCore::mutate_open_url_params_ptr_hook(
     ::blink::mojom::OpenURLParamsPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted OpenURLParamsPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted OpenURLParamsPtr "
+             << ptr->url;
 
   // ::blink::mojom::OpenURLParamsPtr mutated = ptr.Clone();
 
@@ -202,16 +206,40 @@ void IPCFuzzerCore::mutate_open_url_params_ptr_hook(
 
 void IPCFuzzerCore::mutate_fetch_api_request_ptr_hook(
     ::blink::mojom::FetchAPIRequestPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted FetchAPIRequestPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted FetchAPIRequestPtr "
+             << ptr->url;
 }
 
 void IPCFuzzerCore::mutate_trusted_url_request_params_ptr_hook(
     ::network::mojom::TrustedUrlRequestParamsPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
+  LOG(ERROR)
+      << "CONTENT_IPC IPCFuzzerCore intercepted TrustedUrlRequestParamsPtr";
 }
 void IPCFuzzerCore::mutate_url_request_ptr_hook(
     ::network::mojom::URLRequestPtr& ptr) {
-  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted URLRequestPtr " << ptr->url;
+  LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted URLRequestPtr "
+             << ptr->url;
+}
+
+void IPCFuzzerCore::mutate_did_commit_provisional_load_params_ptr_hook(
+    ::content::mojom::DidCommitProvisionalLoadParamsPtr& ptr) {
+  // LOG(ERROR) << "CONTENT_IPC IPCFuzzerCore intercepted "
+  //               "DidCommitProvisionalLoadParamsPtr "
+  //            << ptr->url;
+  std::unique_ptr<Mutation> mutation =
+      IPCFuzzerCore::GetInstance()->url_mutation_store_.dequeue();
+
+  if (mutation != nullptr) {
+    ptr->url = *Mutator::mutate_url(ptr->url, *mutation);
+  }
+
+  // mutation =
+  //     IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
+
+  // if (mutation != nullptr) {
+  //   ptr->initiator_origin =
+  //       Mutator::mutate_security_origin(ptr->initiator_origin, *mutation);
+  // }
 }
 
 bool IPCFuzzerCore::check_isolation(const std::string& schemeful_site) {

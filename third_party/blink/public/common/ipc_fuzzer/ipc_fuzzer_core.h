@@ -82,6 +82,8 @@ class IPCFuzzerCore {
 
   void mutate_create_new_window_params_ptr_hook(::content::mojom::CreateNewWindowParamsPtr& ptr);
 
+  void mutate_did_commit_provisional_load_params_ptr_hook(::content::mojom::DidCommitProvisionalLoadParamsPtr& ptr);
+
 
  private:
   IPCFuzzerCore();

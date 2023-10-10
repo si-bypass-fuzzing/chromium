@@ -1,12 +1,12 @@
 // COPYRIGHT 2023 Jan Niklas Drescher
 
-#include "third_party/blink/renderer/modules/ipc_fuzzer/mutator.h"
+#include "third_party/blink/renderer/modules/ipc_fuzzer/blink_mutator.h"
 #include "base/logging.h"
 #include "url/gurl.h"
 
 namespace blink {
 
-std::unique_ptr<const KURL> Mutator::mutate_url(
+std::unique_ptr<const KURL> BlinkMutator::mutate_url(
     const KURL& url,
     const Mutation& mutation) {
   std::unique_ptr<const KURL> mutated = nullptr;
@@ -25,7 +25,7 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
 }
 
 // return scoped_refptr because that is used by all Mojo functions
-::scoped_refptr<const SecurityOrigin> Mutator::mutate_security_origin(
+::scoped_refptr<const SecurityOrigin> BlinkMutator::mutate_security_origin(
     const ::scoped_refptr<const SecurityOrigin>& security_origin,
     const Mutation& mutation) {
   ::scoped_refptr<const SecurityOrigin> mutated = nullptr;
@@ -46,7 +46,7 @@ std::unique_ptr<const KURL> Mutator::mutate_url(
 }
 
 // return optional because that is used by all Mojo functions
-absl::optional<BlinkSchemefulSite> Mutator::mutate_schemeful_site(
+absl::optional<BlinkSchemefulSite> BlinkMutator::mutate_schemeful_site(
     const absl::optional<BlinkSchemefulSite>& schemeful_site,
     const Mutation& mutation) {
   absl::optional<BlinkSchemefulSite> mutated = absl::nullopt;
@@ -67,7 +67,7 @@ absl::optional<BlinkSchemefulSite> Mutator::mutate_schemeful_site(
   return mutated;
 }
 
-std::unique_ptr<const ::net::SiteForCookies> Mutator::mutate_site_for_cookies(
+std::unique_ptr<const ::net::SiteForCookies> BlinkMutator::mutate_site_for_cookies(
     const ::net::SiteForCookies& site_for_cookies,
     const Mutation& mutation) {
   std::unique_ptr<const ::net::SiteForCookies> mutated = nullptr;
@@ -89,7 +89,7 @@ std::unique_ptr<const ::net::SiteForCookies> Mutator::mutate_site_for_cookies(
 }
 
 // TODO: implement more different mutations
-std::unique_ptr<const BlinkStorageKey> Mutator::mutate_storage_key(
+std::unique_ptr<const BlinkStorageKey> BlinkMutator::mutate_storage_key(
     const BlinkStorageKey& storage_key,
     const Mutation& mutation) {
   std::unique_ptr<const BlinkStorageKey> mutated = nullptr;
@@ -115,7 +115,7 @@ std::unique_ptr<const BlinkStorageKey> Mutator::mutate_storage_key(
 
 // private helper functions
 
-std::unique_ptr<KURL> Mutator::url_replace_host(
+std::unique_ptr<KURL> BlinkMutator::url_replace_host(
     const KURL& url,
     const KURL& replacement) {
   if (!can_replace_host(url)) {
@@ -132,7 +132,7 @@ std::unique_ptr<KURL> Mutator::url_replace_host(
   return new_url;
 }
 
-std::unique_ptr<KURL> Mutator::url_replace_inner_host(
+std::unique_ptr<KURL> BlinkMutator::url_replace_inner_host(
     const KURL& url,
     const KURL& replacement) {
   if (!can_replace_inner_host(url)) {
@@ -168,7 +168,7 @@ std::unique_ptr<KURL> Mutator::url_replace_inner_host(
 }
 
 ::scoped_refptr<const SecurityOrigin>
-Mutator::security_origin_replace_host(
+BlinkMutator::security_origin_replace_host(
     const ::scoped_refptr<const SecurityOrigin>& security_origin,
     const KURL& replacement) {
   if (!can_replace_host(security_origin)) {
@@ -186,7 +186,7 @@ Mutator::security_origin_replace_host(
 }
 
 absl::optional<BlinkSchemefulSite>
-Mutator::schemeful_site_replace_host(
+BlinkMutator::schemeful_site_replace_host(
     const absl::optional<BlinkSchemefulSite>& schemeful_site,
     const KURL& replacement) {
   if (!can_replace_host(schemeful_site)) {
@@ -206,7 +206,7 @@ Mutator::schemeful_site_replace_host(
   return BlinkSchemefulSite(origin);
 }
 
-std::unique_ptr<::net::SiteForCookies> Mutator::site_for_cookies_replace_host(
+std::unique_ptr<::net::SiteForCookies> BlinkMutator::site_for_cookies_replace_host(
     const ::net::SiteForCookies& site_for_cookies,
     const KURL& replacement) {
   if (!can_replace_host(site_for_cookies)) {
@@ -224,7 +224,7 @@ std::unique_ptr<::net::SiteForCookies> Mutator::site_for_cookies_replace_host(
       ::net::SiteForCookies::FromUrl(GURL(*new_url)));
 }
 
-std::unique_ptr<BlinkStorageKey> Mutator::storage_key_replace_host(
+std::unique_ptr<BlinkStorageKey> BlinkMutator::storage_key_replace_host(
     const BlinkStorageKey& storage_key,
     const KURL& replacement) {
   auto security_origin = storage_key.GetSecurityOrigin();
@@ -258,7 +258,7 @@ std::unique_ptr<BlinkStorageKey> Mutator::storage_key_replace_host(
       BlinkStorageKey::CreateFirstParty(new_security_origin));
 }
 
-std::unique_ptr<BlinkStorageKey> Mutator::create_storage_key(
+std::unique_ptr<BlinkStorageKey> BlinkMutator::create_storage_key(
     const KURL& url) {
   auto security_origin =
       SecurityOrigin::CreateWithReferenceOrigin(url, nullptr);
@@ -266,7 +266,7 @@ std::unique_ptr<BlinkStorageKey> Mutator::create_storage_key(
       BlinkStorageKey::CreateFirstParty(security_origin));
 }
 
-std::unique_ptr<BlinkStorageKey> Mutator::create_storage_key(
+std::unique_ptr<BlinkStorageKey> BlinkMutator::create_storage_key(
     const KURL& url,
     mojom::AncestorChainBit ancestor_chain_bit) {
   auto security_origin =
@@ -277,7 +277,7 @@ std::unique_ptr<BlinkStorageKey> Mutator::create_storage_key(
                                        ancestor_chain_bit));
 }
 
-bool Mutator::can_replace_host(const KURL& url) {
+bool BlinkMutator::can_replace_host(const KURL& url) {
   if (url.IsNull()) {
     // LOG(INFO) << "IPCFuzzer KURL is null";
     return false;
@@ -293,14 +293,14 @@ bool Mutator::can_replace_host(const KURL& url) {
   return true;
 }
 
-bool Mutator::can_replace_inner_host(const KURL& url) {
+bool BlinkMutator::can_replace_inner_host(const KURL& url) {
   if (url.ProtocolIs("blob") || url.ProtocolIs("filesystem")) {
     return true;
   }
   return false;
 }
 
-bool Mutator::can_replace_host(
+bool BlinkMutator::can_replace_host(
     const ::scoped_refptr<const SecurityOrigin>& security_origin) {
   if (security_origin == nullptr || security_origin->IsOpaque()) {
     return false;
@@ -308,7 +308,7 @@ bool Mutator::can_replace_host(
   return true;
 }
 
-bool Mutator::can_replace_host(
+bool BlinkMutator::can_replace_host(
     const absl::optional<BlinkSchemefulSite>& schemeful_site) {
   if (!schemeful_site.has_value()) {
     return false;
@@ -320,7 +320,7 @@ bool Mutator::can_replace_host(
   return true;
 }
 
-bool Mutator::can_replace_host(const ::net::SiteForCookies& site_for_cookies) {
+bool BlinkMutator::can_replace_host(const ::net::SiteForCookies& site_for_cookies) {
   if (site_for_cookies.IsNull()) {
     return false;
   }

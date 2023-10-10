@@ -1131,7 +1131,20 @@ class Parameter:
       return True
     if self.kind.mojom_name == "CreateNewWindowParams" and self.kind.module.mojom_namespace == "content.mojom":
       return True
+    if self.kind.mojom_name == 'DidCommitProvisionalLoadParams' and self.kind.module.mojom_namespace == 'content.mojom':
+      return True
     
+    return False
+
+  @property
+  def is_mutated_return(self):
+    # is one of the parameters types targeted by the IPC fuzzer mutation?
+    if not isinstance(self.kind, Struct):
+      return False
+    if self.kind.module is None or not isinstance(self.kind.module, Module):
+      return False
+    if self.kind.mojom_name == 'DidCommitProvisionalLoadParams' and self.kind.module.mojom_namespace == 'content.mojom':
+      return True
     return False
   
   @property
