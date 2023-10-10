@@ -4,48 +4,50 @@
 #include "base/logging.h"
 #include "url/gurl.h"
 #include "url/url_canon.h"
+#include "url/origin.h"
+
 
 namespace blink {
 
-std::unique_ptr<const GURL> Mutator::mutate_url(const GURL& url,
+std::unique_ptr<GURL> Mutator::mutate_url(const GURL& url,
                                                 const Mutation& mutation) {
-  std::unique_ptr<const GURL> mutated = nullptr;
+  std::unique_ptr<GURL> mutated = nullptr;
   switch (mutation.get_kind()) {
     case Mutation::KIND::REPLACE_HOST:
-      mutated = url_replace_host(url, mutation.get_url());
-      break;
+      return url_replace_host(url, mutation.get_url());
     case Mutation::KIND::REPLACE_WHOLE:
-      mutated = std::make_unique<const GURL>(mutation.get_url());
-      break;
+      return std::make_unique<GURL>(mutation.get_url());
   }
   // if (mutated != nullptr) {
   //   LOG(INFO) << "IPCFuzzer mutated: KURL " << *mutated;
   // }
-  return mutated;
 }
 
-// return scoped_refptr because that is used by all Mojo functions
-// ::scoped_refptr<const SecurityOrigin> Mutator::mutate_security_origin(
-//     const ::scoped_refptr<const SecurityOrigin>& security_origin,
-//     const Mutation& mutation) {
-//   ::scoped_refptr<const SecurityOrigin> mutated = nullptr;
-//   switch (mutation.get_kind()) {
-//     case Mutation::KIND::REPLACE_HOST:
-//       mutated =
-//           security_origin_replace_host(security_origin,
-//           KURL(mutation.get_url()));
-//       break;
-//     case Mutation::KIND::REPLACE_WHOLE:
-//       mutated = SecurityOrigin::CreateWithReferenceOrigin(
-//           KURL(mutation.get_url()), nullptr);
-//       break;
-//   }
-//   // if (mutated != nullptr) {
-//   //   LOG(INFO) << "IPCFuzzer mutated: SecurityOrigin " <<
-//   mutated->ToString();
-//   // }
-//   return mutated;
-// }
+std::unique_ptr<::url::Origin> Mutator::mutate_origin(
+    const ::url::Origin& origin,
+    const Mutation& mutation) {
+  switch (mutation.get_kind()) {
+    case Mutation::KIND::REPLACE_HOST:
+      return origin_replace_host(origin, mutation.get_url());
+    case Mutation::KIND::REPLACE_WHOLE:
+      return std::make_unique<::url::Origin>(::url::Origin::Create(mutation.get_url()));
+  }
+}
+
+std::unique_ptr<::url::Origin> Mutator::origin_replace_host(
+    const ::url::Origin& origin,
+    const GURL& replacement) {
+  if (origin.opaque()) {
+    return nullptr;
+  }
+
+  std::unique_ptr<const GURL> mutated_url =
+      url_replace_host(origin.GetURL(), replacement);
+  if (mutated_url != nullptr) {
+    return std::make_unique<::url::Origin>(::url::Origin::Create(*mutated_url));
+  }
+  return nullptr;
+}
 
 // return optional because that is used by all Mojo functions
 // absl::optional<BlinkSchemefulSite> Mutator::mutate_schemeful_site(

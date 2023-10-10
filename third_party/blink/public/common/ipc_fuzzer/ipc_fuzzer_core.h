@@ -10,10 +10,10 @@
 #include "url/gurl.h"
 #include "url/origin.h"
 // #include "content/common/frame.mojom.h"
+#include "content/common/frame.mojom.h"
 #include "services/network/public/mojom/url_request.mojom.h"
 #include "third_party/blink/public/mojom/fetch/fetch_api_request.mojom.h"
 #include "third_party/blink/public/mojom/frame/remote_frame.mojom.h"
-#include "content/common/frame.mojom.h"
 
 // #include "net/cookies/site_for_cookies.h"
 // #include "third_party/blink/renderer/modules/ipc_fuzzer/url_store.h"
@@ -56,8 +56,8 @@ class IPCFuzzerCore {
 
   std::unique_ptr<const ::GURL> mutate_gurl_hook(const ::GURL& url);
 
-  //   ::scoped_refptr<const SecurityOrigin> mutate_security_origin_hook(
-  //       const ::scoped_refptr<const SecurityOrigin>& security_origin);
+  ::scoped_refptr<const SecurityOrigin> mutate_security_origin_hook(
+      const ::scoped_refptr<const SecurityOrigin>& security_origin);
 
   //   absl::optional<BlinkSchemefulSite> mutate_schemeful_site_hook(
   //       const absl::optional<BlinkSchemefulSite>& schemeful_site);
@@ -80,10 +80,11 @@ class IPCFuzzerCore {
       ::network::mojom::TrustedUrlRequestParamsPtr& ptr);
   void mutate_url_request_ptr_hook(::network::mojom::URLRequestPtr& ptr);
 
-  void mutate_create_new_window_params_ptr_hook(::content::mojom::CreateNewWindowParamsPtr& ptr);
+  void mutate_create_new_window_params_ptr_hook(
+      ::content::mojom::CreateNewWindowParamsPtr& ptr);
 
-  void mutate_did_commit_provisional_load_params_ptr_hook(::content::mojom::DidCommitProvisionalLoadParamsPtr& ptr);
-
+  void mutate_did_commit_provisional_load_params_ptr_hook(
+      ::content::mojom::DidCommitProvisionalLoadParamsPtr& ptr);
 
  private:
   IPCFuzzerCore();

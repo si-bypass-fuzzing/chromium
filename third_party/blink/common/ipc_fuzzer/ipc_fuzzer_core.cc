@@ -9,6 +9,8 @@
 #include "base/memory/singleton.h"
 // #include "third_party/blink/renderer/modules/ipc_fuzzer/mutator.h"
 #include "url/gurl.h"
+#include "url/origin.h"
+
 
 // #include "third_party/blink/public/common/navigation/navigation_params.h"
 // #include
@@ -102,7 +104,12 @@ std::unique_ptr<const ::GURL> IPCFuzzerCore::mutate_gurl_hook(
     const ::GURL& url) {
   // LOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
 
-  // todoGURL
+  std::unique_ptr<Mutation> mutation =
+      IPCFuzzerCore::GetInstance()->url_mutation_store_.dequeue();
+
+  if (mutation != nullptr) {
+    return Mutator::mutate_url(url, *mutation);
+  }
 
   return nullptr;
 }
@@ -181,8 +188,12 @@ std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
   // LOG(INFO) << "IPCFuzzerCore intercept value: Origin " <<
   // origin.Serialize();
 
-  // todo
+    std::unique_ptr<Mutation> mutation =
+      IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
 
+  if (mutation != nullptr) {
+    return Mutator::mutate_origin(origin, *mutation);
+  }
   return nullptr;
 }
 
@@ -230,16 +241,21 @@ void IPCFuzzerCore::mutate_did_commit_provisional_load_params_ptr_hook(
       IPCFuzzerCore::GetInstance()->url_mutation_store_.dequeue();
 
   if (mutation != nullptr) {
-    ptr->url = *Mutator::mutate_url(ptr->url, *mutation);
+    std::unique_ptr<GURL> mutated = Mutator::mutate_url(ptr->url, *mutation);
+    if (mutated != nullptr) {
+      ptr->url = *mutated;
+    }
   }
 
-  // mutation =
-  //     IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
+  mutation =
+      IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
 
-  // if (mutation != nullptr) {
-  //   ptr->initiator_origin =
-  //       Mutator::mutate_security_origin(ptr->initiator_origin, *mutation);
-  // }
+  if (mutation != nullptr) {
+    std::unique_ptr<::url::Origin> mutated = Mutator::mutate_origin(ptr->origin, *mutation);
+    if (mutated != nullptr) {
+      ptr->origin = *mutated;
+    }
+  }
 }
 
 bool IPCFuzzerCore::check_isolation(const std::string& schemeful_site) {

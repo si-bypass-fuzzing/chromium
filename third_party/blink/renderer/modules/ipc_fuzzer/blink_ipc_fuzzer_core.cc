@@ -135,22 +135,33 @@ BlinkIPCFuzzerCore::mutate_storage_key_hook(
   return BlinkMutator::mutate_storage_key(storage_key, *mutation);
 }
 
+// TODO don't change if nullptr returned
 void BlinkIPCFuzzerCore::mutate_open_url_params_ptr_hook(
     ::blink::mojom::blink::OpenURLParamsPtr& ptr) {
-  // LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted OpenURLParamsPtr "
+  // LOG(ERROR) << "CONTENT_IPC BlinkIPCFuzzerCore intercepted OpenURLParamsPtr
+  // "
   //            << ptr->url;
 
   std::unique_ptr<Mutation> mutation =
       IPCFuzzerCore::GetInstance()->url_mutation_store_.dequeue();
 
   if (mutation != nullptr) {
-    ptr->url = *BlinkMutator::mutate_url(ptr->url, *mutation);
+    std::unique_ptr<const KURL> mutated =
+        BlinkMutator::mutate_url(ptr->url, *mutation);
+    if (mutated != nullptr) {
+      ptr->url = *mutated;
+    }
   }
 
-  mutation = IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
+  mutation =
+      IPCFuzzerCore::GetInstance()->security_origin_mutation_store_.dequeue();
 
   if (mutation != nullptr) {
-    ptr->initiator_origin = BlinkMutator::mutate_security_origin(ptr->initiator_origin, *mutation);
+    ::scoped_refptr<const SecurityOrigin> mutated =
+        BlinkMutator::mutate_security_origin(ptr->initiator_origin, *mutation);
+    if (mutated != nullptr) {
+      ptr->initiator_origin = mutated;
+    }
   }
 }
 
