@@ -52,18 +52,24 @@ const ::url::Origin& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutate
 {%- elif param.kind|cpp_wrapper_param_type == "::network::mojom::TrustedUrlRequestParams" -%}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_trusted_url_request_params_ptr_hook({{prefix}}{{param.name}});
 {%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::TrustedUrlRequestParamsPtr" -%}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url; #}
 ::blink::BlinkIPCFuzzerCore::mutate_trusted_url_request_params_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url; #}
 {%- elif param.kind|cpp_wrapper_param_type == "::network::mojom::URLRequestPtr" -%}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_url_request_ptr_hook({{prefix}}{{param.name}});
 {%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::URLRequestPtr" -%}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url; #}
 ::blink::BlinkIPCFuzzerCore::mutate_url_request_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url; #}
 {%- elif param.kind|cpp_wrapper_param_type == "const ::network::ResourceRequest&" -%}
 std::unique_ptr<const ::network::ResourceRequest> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_ressource_request_hook({{prefix}}{{param.name}}_original);
 const ::network::ResourceRequest& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- elif param.kind|cpp_wrapper_param_type == "CreateNewWindowParamsPtr" -%}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_create_new_window_params_ptr_hook({{prefix}}{{param.name}});
-{%- elif param.kind|cpp_wrapper_param_type == "DidCommitProvisionalLoadParamsPtr" %}
+{%- elif param.kind|cpp_wrapper_param_type == "::content::mojom::DidCommitProvisionalLoadParamsPtr" %}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_did_commit_provisional_load_params_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
 {%- else -%}
 DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
 {%- endif %}
@@ -163,7 +169,9 @@ DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
 {# /* {{param.kind|cpp_wrapper_param_type}} */ #}
 {%-   if param.is_mutated_return  %}
 {%- if param.kind|cpp_wrapper_param_type == "DidCommitProvisionalLoadParamsPtr" %}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
 ::blink::IPCFuzzerCore::GetInstance()->mutate_did_commit_provisional_load_params_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
 {%- else -%}
 DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
 {%- endif %}
