@@ -1,0 +1,196 @@
+{%- import "interface_macros.tmpl" as interface_macros %}
+
+{# "::network::mojom::blink::NetworkContext" #}
+{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "::blink::mojom::blink::LocalFrameHost", "::content::mojom::FrameHost", "::blink::mojom::blink::BackgroundFetchService", "::content::mojom::NavigationClient"] %}
+{%- set other_classes = ["::content_settings::mojom::ContentSettingsManager"] %}
+{%- set privileged_interfaces = ["CookieEncryptionProvider", "CookieManager", "TrustedURLLoaderHeaderClient", "NetworkContext", "NetworkService", "UDPSocket", "RemoteInterfaces", "LocalStorageControl", "ServiceWorkerStorageControl", "CacheStorageControl", "AuctionWorkletService", "AudioStreamFactory", "AudioService", "GeolocationConfig", "TracingService", "ConsumerHost", "FrameSinkManager", "DisplayPrivate"] %}
+
+{%- macro insert_fuzzer_hook(qualified_class_name, prefix, parameters, method_name) %}
+// {{qualified_class_name}}
+
+{# log all IPC calls that have interesting parameters #}
+{%-   for param in parameters %}
+{%-   if param.is_mutated or param.is_interesting  %}
+{# DLOG(INFO) << "PARAM {{qualified_class_name}}::{{method_name}}() - {{param.kind|cpp_wrapper_param_type}} {{prefix}}{{param.name}}"; #}
+{%-   endif %}
+{%-   endfor %}
+
+{%- if qualified_class_name in classes_to_fuzz %}
+// FUZZME
+{# DLOG(INFO) << "IPCFuzzer intercept function: {{qualified_class_name}}::{{method_name}}()"; #}
+{%-   for param in parameters %}
+{# /* {{param.kind|cpp_wrapper_param_type}} */ #}
+{%-   if param.is_mutated  %}
+{%- if param.kind|cpp_wrapper_param_type == "const ::blink::KURL&" %}
+std::unique_ptr<const ::blink::KURL> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_kurl_hook({{prefix}}{{param.name}}_original);
+const ::blink::KURL& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "const ::GURL&" %}
+std::unique_ptr<const ::GURL> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_gurl_hook({{prefix}}{{param.name}}_original);
+const ::GURL& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "const ::net::SiteForCookies&" %}
+std::unique_ptr<const ::net::SiteForCookies> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_site_for_cookies_hook({{prefix}}{{param.name}}_original);
+const ::net::SiteForCookies& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "const ::scoped_refptr<const ::blink::SecurityOrigin>&" %}
+::scoped_refptr<const ::blink::SecurityOrigin> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_security_origin_hook({{prefix}}{{param.name}}_original);
+const ::scoped_refptr<const ::blink::SecurityOrigin>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "const std::optional<::blink::BlinkSchemefulSite>&" %}
+std::optional<::blink::BlinkSchemefulSite> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_schemeful_site_hook({{prefix}}{{param.name}}_original);
+const std::optional<::blink::BlinkSchemefulSite>& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated.has_value()) ? {{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "const ::blink::BlinkStorageKey&" %}
+std::unique_ptr<const ::blink::BlinkStorageKey> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_storage_key_hook({{prefix}}{{param.name}}_original);
+const ::blink::BlinkStorageKey& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "const ::url::Origin&" %}
+std::unique_ptr<const ::url::Origin> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_origin_hook({{prefix}}{{param.name}}_original);
+const ::url::Origin& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "::blink::mojom::OpenURLParamsPtr" -%}
+::blink::IPCFuzzerCore::GetInstance()->mutate_open_url_params_ptr_hook({{prefix}}{{param.name}});
+{%- elif  param.kind|cpp_wrapper_param_type == "OpenURLParamsPtr" -%}
+::blink::BlinkIPCFuzzerCore::mutate_open_url_params_ptr_hook({{prefix}}{{param.name}});
+{%- elif param.kind|cpp_wrapper_param_type == "::blink::mojom::FetchAPIRequestPtr" -%}
+::blink::IPCFuzzerCore::GetInstance()->mutate_fetch_api_request_ptr_hook({{prefix}}{{param.name}});
+{%- elif  param.kind|cpp_wrapper_param_type == "FetchAPIRequestPtr" -%}
+::blink::BlinkIPCFuzzerCore::mutate_fetch_api_request_ptr_hook({{prefix}}{{param.name}});
+{%- elif param.kind|cpp_wrapper_param_type == "::network::mojom::TrustedUrlRequestParams" -%}
+::blink::IPCFuzzerCore::GetInstance()->mutate_trusted_url_request_params_ptr_hook({{prefix}}{{param.name}});
+{%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::TrustedUrlRequestParamsPtr" -%}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url; #}
+::blink::BlinkIPCFuzzerCore::mutate_trusted_url_request_params_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url; #}
+{%- elif param.kind|cpp_wrapper_param_type == "::network::mojom::URLRequestPtr" -%}
+::blink::IPCFuzzerCore::GetInstance()->mutate_url_request_ptr_hook({{prefix}}{{param.name}});
+{%- elif  param.kind|cpp_wrapper_param_type == "::network::mojom::blink::URLRequestPtr" -%}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url; #}
+::blink::BlinkIPCFuzzerCore::mutate_url_request_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url; #}
+{%- elif param.kind|cpp_wrapper_param_type == "const ::network::ResourceRequest&" -%}
+std::unique_ptr<const ::network::ResourceRequest> {{prefix}}{{param.name}}_mutated = ::blink::BlinkIPCFuzzerCore::mutate_ressource_request_hook({{prefix}}{{param.name}}_original);
+const ::network::ResourceRequest& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
+{%- elif param.kind|cpp_wrapper_param_type == "CreateNewWindowParamsPtr" -%}
+::blink::IPCFuzzerCore::GetInstance()->mutate_create_new_window_params_ptr_hook({{prefix}}{{param.name}});
+{%- elif param.kind|cpp_wrapper_param_type == "::content::mojom::DidCommitProvisionalLoadParamsPtr" %}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
+::blink::IPCFuzzerCore::GetInstance()->mutate_did_commit_provisional_load_params_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
+{%- else -%}
+DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
+{%- endif %}
+{%-   endif %}
+{%-   endfor %}
+{%-   endif %} {#- if qualified_class_name in classes_to_fuzz #}
+{%- endmacro %}
+
+
+{%- macro insert_fuzzer_dependency(all_interfaces, all_namespaces, variant, type) %}
+{%- set insert_condition = namespace(bool=false) %}
+{%- set class_namespace = "::" %}
+{%- if all_namespaces|length > 1 %}
+{%- set class_namespace = class_namespace ~ all_namespaces|join("::") ~ "::" ~ (variant ~ "::" if variant) %}
+{%- endif %}
+
+{%- for interface in all_interfaces %}
+{%- set class_name = interface.name %}
+{%- set qualified_class_name = class_namespace ~ class_name %}
+  {%- if qualified_class_name in classes_to_fuzz %}
+    {%- set insert_condition.bool = true %}
+  {%- endif %}
+{%- endfor %}
+
+{%-   if insert_condition.bool  %}
+#include "base/logging.h"
+{% if type == "obj" %}
+#include "third_party/blink/public/common/ipc_fuzzer/ipc_fuzzer_core.h"
+{% endif %}
+{% if "blink" in class_namespace %}
+#include "third_party/blink/renderer/modules/ipc_fuzzer/blink_ipc_fuzzer_core.h"
+{% endif %}
+{%-   endif %} {#- if insert_condition.bool #}
+{%- endmacro %}
+
+{%- macro declare_params_mutated(prefix, parameters) %}
+{%-   for param in parameters -%}
+{{param.kind|cpp_wrapper_param_type}} {{prefix}}{{param.name}}{{"_original" if param.is_mutated and "const" in param.kind|cpp_wrapper_param_type else ""}}
+{%- if not loop.last %}, {% endif %}
+{%-   endfor %}
+{%- endmacro %}
+
+{%- macro declare_sync_method_params_mutated(prefix, method) -%}
+{{declare_params_mutated(prefix, method.parameters)}}
+{%-   if method.response_parameters %}
+{%-     if method.parameters %}, {% endif %}
+{%-     for param in method.response_parameters -%}
+{{param.kind|cpp_wrapper_call_type}}* out_{{prefix}}{{param.name}}
+{%-       if not loop.last %}, {% endif %}
+{%-     endfor %}
+{%-   endif -%}
+{%- endmacro -%}
+
+{%- macro declare_request_params_mutated(prefix, method) -%}
+{{declare_params_mutated(prefix, method.parameters)}}
+{%-   if method.response_parameters != None -%}
+{%-     if method.parameters %}, {% endif -%}
+{{method.name}}Callback callback
+{%-   endif -%}
+{%- endmacro -%}
+
+{%- macro declare_request_params_fuzzed(qualified_class_name, prefix, method) -%}
+{%- if qualified_class_name in classes_to_fuzz %}
+{{declare_request_params_mutated(prefix, method)}}
+{%- else %}
+{{interface_macros.declare_request_params(prefix, method)}}
+{%- endif %}
+{%- endmacro -%}
+
+{%- macro declare_sync_method_params_fuzzed(qualified_class_name, prefix, method) -%}
+{%- if qualified_class_name in classes_to_fuzz %}
+{{declare_sync_method_params_mutated(prefix, method)}} 
+{%- else %}
+{{interface_macros.declare_sync_method_params(prefix, method)}}
+{%- endif %}
+{%- endmacro -%}
+
+
+{%- macro insert_fuzzer_return_hook(qualified_class_name, prefix, parameters) %}
+// {{qualified_class_name}}
+
+{# log all IPC calls that have interesting parameters #}
+{%-   for param in parameters %}
+{%-   if param.is_mutated or param.is_interesting  %}
+{# DLOG(INFO) << "PARAM {{qualified_class_name}}::{{method_name}}() - {{param.kind|cpp_wrapper_param_type}} {{prefix}}{{param.name}}"; #}
+{%-   endif %}
+{%-   endfor %}
+
+{%- if qualified_class_name in classes_to_fuzz %}
+// FUZZME
+{# DLOG(INFO) << "IPCFuzzer intercept function: {{qualified_class_name}}::{{method_name}}()"; #}
+{%-   for param in parameters %}
+{# /* {{param.kind|cpp_wrapper_param_type}} */ #}
+{%-   if param.is_mutated_return  %}
+{%- if param.kind|cpp_wrapper_param_type == "DidCommitProvisionalLoadParamsPtr" %}
+{# DLOG(ERROR) << "CHECK_LIFETIME " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
+::blink::IPCFuzzerCore::GetInstance()->mutate_did_commit_provisional_load_params_ptr_hook({{prefix}}{{param.name}});
+{# DLOG(ERROR) << "CHECK_AGAIN " << {{prefix}}{{param.name}}->url << " " << {{prefix}}{{param.name}}->origin; #}
+{%- else -%}
+DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
+{%- endif %}
+{%-   endif %}
+{%-   endfor %}
+{%-   endif %} {#- if qualified_class_name in classes_to_fuzz #}
+{%- endmacro %}
+
+{%- macro insert_process_check(interface_name) %}
+{%- if interface_name in privileged_interfaces %}
+::blink::RenderProcessIndicator::GetInstance()->crash_if_renderer("{{interface_name}}");
+{%- endif %}
+{%- endmacro%}
+
+{%- macro insert_process_check_dependency(all_interfaces) %}
+{%- set insert_condition = namespace(bool=false) %}
+{%- for interface in all_interfaces %}
+  {%- if interface.name in privileged_interfaces %}
+    {%- set insert_condition.bool = true %}
+  {%- endif %}
+{%- endfor %}
+{%-   if insert_condition.bool  %}
+#include "third_party/blink/public/common/ipc_fuzzer/render_process_indicator.h"
+{%- endif %}
+{%- endmacro%}

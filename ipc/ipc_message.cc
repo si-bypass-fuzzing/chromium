@@ -45,6 +45,8 @@ inline uint32_t GetRefNumUpper24() {
 
 namespace IPC {
 
+void (*leakSanitizerCallback)(const char* data, size_t data_len) = nullptr;
+
 //------------------------------------------------------------------------------
 
 Message::~Message() = default;
@@ -76,6 +78,9 @@ Message::Message(const char* data, size_t data_len)
     : base::Pickle(base::Pickle::kUnownedData,
                    base::as_bytes(base::span(data, data_len))) {
   Init();
+  if (leakSanitizerCallback != nullptr) {
+    (*leakSanitizerCallback)(data, data_len);
+  }
 }
 
 Message::Message(const Message& other) : base::Pickle(other) {

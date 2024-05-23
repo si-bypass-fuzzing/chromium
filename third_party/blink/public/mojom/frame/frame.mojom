@@ -780,6 +780,12 @@ interface LocalFrameHost {
 
   // Used to tell the browser that storage access was requested and whether it was allowed.
   NotifyStorageAccessed(StorageTypeAccessed storageType, bool blocked);
+  [Sync]
+  RequestLastCommittedOrigin() => (url.mojom.Origin origin);
+
+  [Sync]
+  RequestProcessLock() => (url.mojom.Url url);
+
 };
 
 // Implemented in Browser, this interface defines frame-specific methods

@@ -28,6 +28,7 @@
 
 #include "third_party/blink/renderer/core/frame/location.h"
 
+#include "dom_window.h"
 #include "third_party/blink/renderer/bindings/core/v8/binding_security.h"
 #include "third_party/blink/renderer/bindings/core/v8/v8_binding_for_core.h"
 #include "third_party/blink/renderer/core/dom/document.h"
@@ -44,6 +45,10 @@
 #include "third_party/blink/renderer/platform/bindings/v8_dom_wrapper.h"
 #include "third_party/blink/renderer/platform/weborigin/kurl.h"
 #include "third_party/blink/renderer/platform/weborigin/security_origin.h"
+
+// #include "content/renderer/render_thread_impl.h"
+// #include "content/renderer/render_frame_impl.h"
+
 
 namespace blink {
 
@@ -324,6 +329,20 @@ Document* Location::GetDocument() const {
 
 bool Location::IsAttached() const {
   return dom_window_->GetFrame();
+}
+
+String Location::lastCommittedOrigin() const {
+  if (!IsAttached())
+    return String();
+
+  return To<LocalFrame>(GetDocument()->GetFrame())->GetLastCommittedOrigin();
+}
+
+String Location::processLock() const {
+  if (!IsAttached())
+    return String();
+
+  return To<LocalFrame>(GetDocument()->GetFrame())->GetProcessLock();
 }
 
 }  // namespace blink

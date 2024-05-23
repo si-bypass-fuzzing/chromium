@@ -2086,6 +2086,16 @@ const blink::LocalFrameToken& RenderFrameHostImpl::GetTopFrameToken() {
   return frame->GetFrameToken();
 }
 
+void RenderFrameHostImpl::RequestLastCommittedOrigin(RequestLastCommittedOriginCallback callback){
+  const url::Origin& origin = GetLastCommittedOrigin();
+  std::move(callback).Run(origin);
+}
+
+void RenderFrameHostImpl::RequestProcessLock(RequestProcessLockCallback callback){
+  GURL url = GetProcess()->GetProcessLock().lock_url();
+  std::move(callback).Run(url);
+}
+
 void RenderFrameHostImpl::AudioContextPlaybackStarted(int audio_context_id) {
   delegate_->AudioContextPlaybackStarted(this, audio_context_id);
 }

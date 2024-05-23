@@ -418,6 +418,9 @@ class CONTENT_EXPORT RenderFrameHostImpl
   const blink::LocalFrameToken& GetFrameToken() const override;
   const base::UnguessableToken& GetReportingSource() override;
 
+  void RequestLastCommittedOrigin(RequestLastCommittedOriginCallback callback) override;
+  void RequestProcessLock(RequestProcessLockCallback callback) override;
+
   ui::AXTreeID GetAXTreeID() override;
   SiteInstanceImpl* GetSiteInstance() const override;
   RenderProcessHost* GetProcess() const override;

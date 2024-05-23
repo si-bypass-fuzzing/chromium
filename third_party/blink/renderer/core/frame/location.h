@@ -94,6 +94,9 @@ class CORE_EXPORT Location final : public ScriptWrappable {
 
   void Trace(Visitor*) const override;
 
+  String lastCommittedOrigin() const;
+  String processLock() const;
+
  private:
   // Note: it is only valid to call this if this is a Location object for a
   // LocalDOMWindow.

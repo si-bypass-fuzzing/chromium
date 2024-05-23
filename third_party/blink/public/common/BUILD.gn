@@ -318,6 +318,11 @@ source_set("headers") {
     "widget/constants.h",
     "widget/device_emulation_params.h",
     "widget/visual_properties.h",
+    "ipc_fuzzer/mutation.h",
+    "ipc_fuzzer/mutation_store.h",
+    "ipc_fuzzer/ipc_fuzzer_core.h",
+    "ipc_fuzzer/mutator.h",
+    "ipc_fuzzer/render_process_indicator.h",
   ]
 
   sources += get_target_outputs(":make_generated_permissions_policy_helper")
