@@ -11,6 +11,8 @@
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "ipc/ipc_message.h"
+#include "mojo/public/cpp/bindings/message.h"
+
 
 
 // #include "third_party/blink/public/common/navigation/navigation_params.h"
@@ -87,6 +89,10 @@ char* hexDump(const char* data, size_t len) {
 }
 
 void leakSanitizer(const char* data, size_t data_len) {
+  // char* output = hexDump(data, data_len);
+  // LOG(ERROR) << output;
+  // delete[] output;
+
   if (data != nullptr && data_len > 0 && containsMagicString(data, data_len)) {
     char* output = hexDump(data, data_len);
     LOG(ERROR) << "[UXSS] leak in IPC message: " << output;
@@ -136,6 +142,7 @@ void IPCFuzzerCore::deactivate_renderer_checks() {
 
 void IPCFuzzerCore::activate_leak_sanitizer() {
   ::IPC::leakSanitizerCallback = &leakSanitizer;
+  ::mojo::leakSanitizerCallback = &leakSanitizer;
 }
 
 void IPCFuzzerCore::enqueue_mutation(Mutation::TARGET target,
