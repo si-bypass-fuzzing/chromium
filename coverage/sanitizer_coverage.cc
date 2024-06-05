@@ -1,0 +1,106 @@
+#include "coverage/sanitizer_coverage.h"
+
+#include <fcntl.h> /* For O_* constants */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+#include <sys/stat.h> /* For mode constants */
+#include <unistd.h>
+
+#define SHM_SIZE 0x100000
+#define MAX_EDGES ((SHM_SIZE - 4) * 8)
+
+struct shmem_data {
+  uint32_t num_edges;
+  unsigned char edges[];
+};
+
+struct shmem_data* shmem;
+
+#define NO_SANITIZE __attribute__((no_sanitize("all")))
+
+NO_SANITIZE void __sanitizer_cov_trace_pc_guard_init(uint32_t* start,
+                                                     uint32_t* stop) {
+  edges_start = start;
+  edges_stop = stop;
+  fprintf(stderr, "[COV] __sanitizer_cov_trace_pc_guard_init %ld %p %p\n", stop-start, start, stop);
+}
+
+NO_SANITIZE void __sanitizer_cov_trace_pc_guard(uint32_t* guard) {
+  if (coverage_activated && guard) {
+    uint32_t index = *guard;
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
+    shmem->edges[index / 8] |= 1 << (index % 8);
+#pragma clang diagnostic pop
+    *guard = 0;
+  }
+}
+
+NO_SANITIZE void activate_coverage() {
+  if (!edges_start || !edges_stop) {
+    fprintf(stderr,
+            "[COV] __sanitizer_cov_trace_pc_guard_init was not called!\n");
+    return;
+  }
+
+  if (shmem) {
+    fprintf(stderr, "[COV] Multiple initialization of shmem\n");
+    _exit(-1);
+  }
+
+  const char* shm_key = getenv("SHM_ID");
+  fprintf(stderr, "[COV] SHM_ID: %s\n", shm_key);
+  if (!shm_key) {
+    fprintf(stderr, "[COV] No shared memory bitmap available\n");
+    return;
+  } 
+
+  // Create and open shared memory object
+  int fd = shm_open(shm_key, O_CREAT | O_RDWR, S_IREAD | S_IWRITE);
+  if (fd <= -1) {
+    perror("shm_open");
+    fprintf(stderr, "[COV] Failed to open shared memory region\n");
+    _exit(-1);
+  }
+
+  // Set size of shared memory object
+  if (ftruncate(fd, SHM_SIZE) == -1) {
+      perror("ftruncate");
+      fprintf(stderr, "[COV] Failed to ftruncate shared memory object\n");
+      close(fd);
+      _exit(-1);
+  }
+
+  // Map shared memory object into address space
+  shmem = (struct shmem_data*) mmap(0, SHM_SIZE, PROT_READ | PROT_WRITE,
+                                    MAP_SHARED, fd, 0);
+  if (shmem == MAP_FAILED) {
+    perror("mmap");
+    fprintf(stderr, "[COV] Failed to mmap shared memory region\n");
+    _exit(-1);
+  }
+
+  init_edges(edges_stop, edges_start);
+  shmem->num_edges = static_cast<uint32_t>(edges_stop - edges_start);
+  coverage_activated = true;
+  fprintf(stderr,
+          "[COV] edge counters initialized. Shared memory: %s with %u edges\n",
+          shm_key, shmem->num_edges);
+  
+}
+
+NO_SANITIZE void init_edges(uint32_t* start, uint32_t* stop) {
+  if (!start || !stop) {
+    return;
+  }
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
+  uint32_t N = 0;
+  for (uint32_t* x = start; x < stop && N < MAX_EDGES; x++) {
+    *x = ++N;
+  }
+#pragma clang diagnostic pop
+}
