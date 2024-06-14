@@ -82,7 +82,7 @@ NO_SANITIZE void activate_coverage() {
     _exit(-1);
   }
 
-  init_edges(edges_stop, edges_start);
+  init_edges(edges_start, edges_stop);
   shmem->num_edges = static_cast<uint32_t>(edges_stop - edges_start);
   coverage_activated = true;
   fprintf(stderr,
