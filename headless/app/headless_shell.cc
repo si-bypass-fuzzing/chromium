@@ -45,6 +45,8 @@
 #include "components/headless/command_handler/headless_command_handler.h"  // nogncheck
 #endif
 
+#include "coverage/sanitizer_coverage.h"
+
 namespace headless {
 
 namespace {
@@ -202,6 +204,9 @@ void HeadlessChildMain(content::ContentMainParams params) {
 }
 
 int HeadlessBrowserMain(content::ContentMainParams params) {
+  LOG(ERROR) << "HeadlessBrowserMain!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
+  activate_coverage();
+
 #if DCHECK_IS_ON()
   // The browser can only be initialized once.
   static bool browser_was_initialized;
