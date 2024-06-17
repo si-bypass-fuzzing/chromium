@@ -28,7 +28,7 @@ NO_SANITIZE void __sanitizer_cov_trace_pc_guard_init(uint32_t* start,
 }
 
 NO_SANITIZE void __sanitizer_cov_trace_pc_guard(uint32_t* guard) {
-  if (coverage_activated && guard) {
+  if (coverage_activated == true && *guard != 0) {
     uint32_t index = *guard;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
@@ -58,7 +58,7 @@ NO_SANITIZE void activate_coverage() {
   } 
 
   // Create and open shared memory object
-  int fd = shm_open(shm_key, O_CREAT | O_RDWR, S_IREAD | S_IWRITE);
+  int fd = shm_open(shm_key,  O_RDWR, 0666); //O_CREAT |
   if (fd <= -1) {
     perror("shm_open");
     fprintf(stderr, "[COV] Failed to open shared memory region\n");
@@ -66,15 +66,15 @@ NO_SANITIZE void activate_coverage() {
   }
 
   // Set size of shared memory object
-  if (ftruncate(fd, SHM_SIZE) == -1) {
-      perror("ftruncate");
-      fprintf(stderr, "[COV] Failed to ftruncate shared memory object\n");
-      close(fd);
-      _exit(-1);
-  }
+  // if (ftruncate(fd, SHM_SIZE) == -1) {
+  //     perror("ftruncate");
+  //     fprintf(stderr, "[COV] Failed to ftruncate shared memory object\n");
+  //     close(fd);
+  //     _exit(-1);
+  // }
 
   // Map shared memory object into address space
-  shmem = (struct shmem_data*) mmap(0, SHM_SIZE, PROT_READ | PROT_WRITE,
+  shmem = (struct shmem_data*) mmap(nullptr, SHM_SIZE, PROT_READ | PROT_WRITE,
                                     MAP_SHARED, fd, 0);
   if (shmem == MAP_FAILED) {
     perror("mmap");
