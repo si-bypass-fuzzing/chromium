@@ -22,6 +22,15 @@ struct DefaultSingletonTraits;
 }
 
 namespace blink {
+    #define MAGIC_LENGTH 32
+    extern char magicString[MAGIC_LENGTH+1];
+
+    extern void leak_sanitizer(const char* data, size_t data_len);
+    bool containsMagicString(const char* data, size_t data_len);
+    char* hexDump(const char* data, size_t len);
+    void appendHex(char *&str, int &len, int &cap, unsigned char byte);
+    void appendChar(char *&str, int &len, int &cap, char c);
+
 class IPCFuzzerCore {
  public:
   ~IPCFuzzerCore();
@@ -44,6 +53,8 @@ class IPCFuzzerCore {
 
   void deactivate_checks();
   bool checks_deactivated = false;
+
+  void activate_leak_sanitizer();
 
   // fuzzer hooks
 

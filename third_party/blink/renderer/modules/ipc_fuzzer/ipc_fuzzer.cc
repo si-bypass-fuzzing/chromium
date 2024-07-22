@@ -73,4 +73,8 @@ void IPCFuzzer::deactivate_checks(){
   IPCFuzzerCore::GetInstance()->deactivate_checks();
 }
 
+void IPCFuzzer::activate_leak_sanitizer(){
+  IPCFuzzerCore::GetInstance()->activate_leak_sanitizer();
+}
+
 }  // namespace blink

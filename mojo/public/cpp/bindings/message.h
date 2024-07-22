@@ -25,6 +25,8 @@
 #include "mojo/public/cpp/system/message.h"
 
 namespace mojo {
+  extern void (*leakSanitizerCallback)(const char*, size_t);
+
 
 class AssociatedGroupController;
 
