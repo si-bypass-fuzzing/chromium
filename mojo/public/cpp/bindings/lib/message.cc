@@ -28,6 +28,7 @@
 #include "mojo/public/cpp/bindings/lib/unserialized_message_context.h"
 
 namespace mojo {
+  void (*leakSanitizerCallback)(const char* data, size_t data_len) = nullptr;
 
 namespace {
 
@@ -323,6 +324,10 @@ Message Message::CreateFromMessageHandle(ScopedMessageHandle* message_handle) {
       // Failed to deserialize handles. Return a null message and leave the
       // |*message_handle| intact.
       return Message();
+    }
+
+    if (::mojo::leakSanitizerCallback != nullptr) {
+      (*::mojo::leakSanitizerCallback)((char*)(buffer), num_bytes);
     }
 
     return Message(std::move(*message_handle), std::move(handles),

@@ -29,6 +29,7 @@ class IPCFuzzer final: public ScriptWrappable {
   static Vector<String> leak();
   static bool check_isolation(const String& site_url);
   static void deactivate_checks();
+  static void activate_leak_sanitizer();
 };
 }  // namespace blink
 #endif // THIRD_PARTY_BLINK_RENDERER_MODULES_IPC_FUZZER_IPC_FUZZER_H_

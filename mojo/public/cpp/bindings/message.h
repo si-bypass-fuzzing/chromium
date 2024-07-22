@@ -28,6 +28,8 @@
 #include "third_party/perfetto/include/perfetto/tracing/traced_value_forward.h"
 
 namespace mojo {
+  extern void (*leakSanitizerCallback)(const char*, size_t);
+
 
 class AssociatedGroupController;
 
