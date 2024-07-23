@@ -95,7 +95,7 @@ void leakSanitizer(const char* data, size_t data_len) {
 }
 
 void IPCFuzzerCore::activate_leak_sanitizer() {
-  ::IPC::leakSanitizerCallback = &leakSanitizer;
+  // ::IPC::leakSanitizerCallback = &leakSanitizer;
   ::mojo::leakSanitizerCallback = &leakSanitizer;
 }
 
