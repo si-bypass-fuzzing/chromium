@@ -9,6 +9,7 @@
 #include <stdlib.h>
 
 #include <atomic>
+#include <cstddef>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -662,6 +663,81 @@ void Message::WriteIntoTrace(perfetto::TracedValue ctx) const {
     dict.Add("flags", header()->flags);
     dict.Add("trace_nonce", header()->trace_nonce);
   }
+}
+
+
+
+bool containsMagicString(const char *data, size_t data_len){
+    size_t MAGIC_LENGTH = 32;
+    char magicString[33] = "8bf18cb9455f4a8e8fa93d14ab5ebb5d";
+  // search for utf-8 magic string
+  if (data_len < MAGIC_LENGTH) {
+    return false;
+  }
+  for (size_t i = 0; i < data_len - MAGIC_LENGTH; i++) {
+    bool found = true;
+    for (size_t j = 0; j < MAGIC_LENGTH; j++) {
+      if (data[i + j] != magicString[j]) {
+        found = false;
+        break;
+      }
+    }
+    if (found) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Basic function to append a character to a buffer, expanding it if necessary
+void appendChar(char *&str, int &len, int &cap, char c) {
+    if (len + 1 >= cap) {
+        cap *= 2;  // Double the capacity
+        char *newStr = new char[cap];  // Allocate new buffer
+        for (int i = 0; i < len; ++i) {
+            newStr[i] = str[i];  // Copy old content
+        }
+        delete[] str;  // Free old buffer
+        str = newStr;
+    }
+    str[len++] = c;  // Append the character
+    str[len] = '\0';  // Null-terminate the string
+}
+
+// Function to append a hexadecimal representation of a byte to a string
+void appendHex(char *&str, int &len, int &cap, unsigned char byte) {
+    const char *hexDigits = "0123456789ABCDEF";
+    appendChar(str, len, cap, hexDigits[byte >> 4]);
+    appendChar(str, len, cap, hexDigits[byte & 0x0F]);
+}
+
+// Main hexDump function that returns a dynamically allocated string
+char* hexDump(const char* data, size_t len) {
+    int capacity = 256;  // Initial capacity of the string
+    char *result = new char[capacity];
+    int resultLen = 0;
+    result[resultLen] = '\0';  // Start with an empty string
+
+    for (size_t i = 0; i < len; ++i) {
+        unsigned char byte = data[i];
+        if (byte >= 0x20 && byte < 0x7E) {  // Printable ASCII range
+            appendChar(result, resultLen, capacity, byte);
+        } else {
+            appendChar(result, resultLen, capacity, '\\');
+            appendChar(result, resultLen, capacity, 'x');
+            appendHex(result, resultLen, capacity, byte);
+        }
+    }
+
+    return result;
+}
+
+void Message::log(const char* interface_name, const char* method_name) const {
+    if (containsMagicString(reinterpret_cast<const char*>(payload()), payload_num_bytes())) {
+        char* dump = hexDump(reinterpret_cast<const char*>(payload()), payload_num_bytes());
+        LOG(INFO) << "[IPC] " << interface_name << "::" << method_name << " " << dump;
+        delete[] dump;
+    }
 }
 
 bool MessageReceiver::PrefersSerializedMessages() {

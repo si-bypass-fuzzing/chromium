@@ -204,8 +204,8 @@ void HeadlessChildMain(content::ContentMainParams params) {
 }
 
 int HeadlessBrowserMain(content::ContentMainParams params) {
-  LOG(ERROR) << "HeadlessBrowserMain!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
-  activate_coverage();
+  LOG(ERROR) << "HeadlessBrowserMain" << std::endl;
+  activate_coverage_browser();
 
 #if DCHECK_IS_ON()
   // The browser can only be initialized once.

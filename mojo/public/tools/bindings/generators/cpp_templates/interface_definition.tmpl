@@ -294,6 +294,8 @@ bool {{proxy_name}}::{{method.name}}({{interface_fuzzer.declare_sync_method_para
   message.set_method_name("{{method.name}}");
 #endif
 
+  message.log("{{proxy_name}}","{{method.name}}");
+
   bool result = false;
   std::unique_ptr<mojo::MessageReceiver> responder(
       new {{class_name}}_{{method.name}}_HandleSyncResponse(
@@ -350,6 +352,9 @@ void {{proxy_name}}::{{method.name}}({{interface_fuzzer.declare_request_params_f
   message.set_interface_name({{class_name}}::Name_);
   message.set_method_name("{{method.name}}");
 #endif
+
+  message.log("{{proxy_name}}","{{method.name}}");
+
 
 {%- if method.estimate_message_size %}
   size_estimator_.TrackPayloadSize({{message_name}}, message.payload_num_bytes());
@@ -467,6 +472,7 @@ void {{class_name}}_{{method.name}}_ProxyToResponder::Run(
 
   message.set_request_id(request_id_);
   message.set_trace_nonce(trace_nonce_);
+  message.log("{{proxy_name}}","{{method.name}}");
   ::mojo::internal::SendMojoMessage(*responder_, message);
   // SendMojoMessage() fails silently if the responder connection is closed,
   // or if the message is malformed.

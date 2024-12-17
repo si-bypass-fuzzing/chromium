@@ -990,8 +990,8 @@ class Parameter:
 
   @property
   def is_interesting(self):
-    # if self.kind.mojom_name == "CommonNavigationParams" and self.kind.module.mojom_namespace == "blink.mojom":
-    #   return True
+    if self.kind.mojom_name == "URLResponseHeadPtr" or self.kind.mojom_name == "URLResponseHead":# and self.kind.module.mojom_namespace == "blink.mojom":
+      return True
     return False
 
   def __eq__(self, rhs):

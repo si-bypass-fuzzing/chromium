@@ -22,7 +22,7 @@ namespace content {
 int BrowserMain(MainFunctionParams parameters) {
   LOG(ERROR) << "BrowserMain!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
   TRACE_EVENT_INSTANT0("startup", "BrowserMain", TRACE_EVENT_SCOPE_THREAD);
-  activate_coverage();
+  activate_coverage_browser();
 
   base::CurrentProcess::GetInstance().SetProcessType(
       base::CurrentProcessType::PROCESS_BROWSER);

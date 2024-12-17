@@ -11,12 +11,13 @@
 #define SHM_SIZE 0x100000
 #define MAX_EDGES ((SHM_SIZE - 4) * 8)
 
-struct shmem_data {
-  uint32_t num_edges;
-  unsigned char edges[];
-};
+struct shmem_data* cov_all = nullptr;
+struct shmem_data* cov_browser = nullptr;
 
-struct shmem_data* shmem;
+static const bool once = [](){
+        activate_coverage_all();
+        return true;
+    } ();
 
 #define NO_SANITIZE __attribute__((no_sanitize("all")))
 
@@ -32,30 +33,33 @@ NO_SANITIZE void __sanitizer_cov_trace_pc_guard(uint32_t* guard) {
     uint32_t index = *guard;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunsafe-buffer-usage"
-    shmem->edges[index / 8] |= 1 << (index % 8);
+    cov_all->edges[index / 8] |= 1 << (index % 8);
+    if (browser_coverage_activated) {
+      cov_browser->edges[index / 8] |= 1 << (index % 8);
+    }
 #pragma clang diagnostic pop
     *guard = 0;
   }
 }
 
-NO_SANITIZE void activate_coverage() {
-  if (!edges_start || !edges_stop) {
+NO_SANITIZE void map_shmem(const char* id, shmem_data** shmem) {
+    if (!edges_start || !edges_stop) {
     fprintf(stderr,
             "[COV] __sanitizer_cov_trace_pc_guard_init was not called!\n");
     return;
   }
 
-  if (shmem) {
+  if (*shmem) {
     fprintf(stderr, "[COV] Multiple initialization of shmem\n");
     _exit(-1);
   }
 
-  const char* shm_key = getenv("SHM_ID");
-  fprintf(stderr, "[COV] SHM_ID: %s\n", shm_key);
+  const char* shm_key = getenv(id);
+  fprintf(stderr, "[COV] shm_key: %s\n", shm_key);
   if (!shm_key) {
     fprintf(stderr, "[COV] No shared memory bitmap available\n");
     return;
-  } 
+  }
 
   // Create and open shared memory object
   int fd = shm_open(shm_key,  O_RDWR, 0666); //O_CREAT |
@@ -74,24 +78,37 @@ NO_SANITIZE void activate_coverage() {
   // }
 
   // Map shared memory object into address space
-  shmem = (struct shmem_data*) mmap(nullptr, SHM_SIZE, PROT_READ | PROT_WRITE,
+  *shmem = (shmem_data*) mmap(nullptr, SHM_SIZE, PROT_READ | PROT_WRITE,
                                     MAP_SHARED, fd, 0);
-  if (shmem == MAP_FAILED) {
+  if (*shmem == MAP_FAILED) {
     perror("mmap");
     fprintf(stderr, "[COV] Failed to mmap shared memory region\n");
     _exit(-1);
   }
 
   init_edges(edges_start, edges_stop);
-  shmem->num_edges = static_cast<uint32_t>(edges_stop - edges_start);
-  coverage_activated = true;
+  (*shmem)->num_edges = static_cast<uint32_t>(edges_stop - edges_start);
+
   fprintf(stderr,
           "[COV] edge counters initialized. Shared memory: %s with %u edges\n",
-          shm_key, shmem->num_edges);
-  
+          shm_key, (*shmem)->num_edges);
+}
+
+NO_SANITIZE void activate_coverage_browser() {
+  map_shmem("COV_BROWSER_SHM_ID", &cov_browser);
+  browser_coverage_activated = true;
+}
+
+NO_SANITIZE void activate_coverage_all() {
+  map_shmem("COV_ALL_SHM_ID", &cov_all);
+  coverage_activated = true;
 }
 
 NO_SANITIZE void init_edges(uint32_t* start, uint32_t* stop) {
+  if (edges_initialized){
+    return;
+  }
+  edges_initialized = true;
   if (!start || !stop) {
     return;
   }
