@@ -136,7 +136,7 @@ WTF::Vector<WTF::String> IPCFuzzerCore::leak() {
   return url_store_.get();
 }
 
-void IPCFuzzerCore::deactivate_checks() {
+void IPCFuzzerCore::deactivate_renderer_checks() {
   checks_deactivated = true;
 }
 

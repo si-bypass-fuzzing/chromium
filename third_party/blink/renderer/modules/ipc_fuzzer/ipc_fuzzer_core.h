@@ -51,7 +51,7 @@ class IPCFuzzerCore {
   void register_document(const KURL& url);
   WTF::Vector<WTF::String> leak();
 
-  void deactivate_checks();
+  void deactivate_renderer_checks();
   bool checks_deactivated = false;
 
   void activate_leak_sanitizer();

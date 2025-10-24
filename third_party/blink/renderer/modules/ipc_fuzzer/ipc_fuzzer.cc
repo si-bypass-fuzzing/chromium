@@ -69,8 +69,8 @@ bool IPCFuzzer::check_isolation(const String& site_url){
   return IPCFuzzerCore::GetInstance()->check_isolation(site_url);
 }
 
-void IPCFuzzer::deactivate_checks(){
-  IPCFuzzerCore::GetInstance()->deactivate_checks();
+void IPCFuzzer::deactivate_renderer_checks(){
+  IPCFuzzerCore::GetInstance()->deactivate_renderer_checks();
 }
 
 void IPCFuzzer::activate_leak_sanitizer(){
