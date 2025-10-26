@@ -1,7 +1,7 @@
 {%- import "interface_macros.tmpl" as interface_macros %}
 
 {# "::network::mojom::blink::NetworkContext" #}
-{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobRegistry", "::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager"] %}
+{%- set classes_to_fuzz = ["::blink::mojom::blink::BlobRegistry", "::blink::mojom::blink::BlobURLStore", "::network::mojom::blink::RestrictedCookieManager", "::blink::mojom::blink::FileSystemManager", "::indexed_db::mojom::Factory"] %}
 {%- set other_classes = ["::content_settings::mojom::ContentSettingsManager", "::content::mojom::FrameHost", "::network::mojom::blink::NetworkContext", "::blink::mojom::blink::DomStorage", "::network::mojom::blink::URLLoaderFactory", "::blink::mojom::blink::RemoteFrameHost", "blink::mojom::blink::LocalFrameHost"] %}
 
 {%- macro insert_fuzzer_hook(qualified_class_name, prefix, parameters, method_name) %}
@@ -39,7 +39,7 @@ const absl::optional<::blink::BlinkSchemefulSite>& {{prefix}}{{param.name}} = ({
 {%- elif param.kind|cpp_wrapper_param_type == "const ::blink::BlinkStorageKey&" %}
 std::unique_ptr<const ::blink::BlinkStorageKey> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_storage_key_hook({{prefix}}{{param.name}}_original);
 const ::blink::BlinkStorageKey& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
-{%- elif param.kind|cpp_wrapper_param_type == "const ::url::Origin&" %}
+{%- elif param.kind|cpp_wrapper_param_type == "const ::url::Origin&" or  param.kind|cpp_wrapper_param_type == "const url::Origin&"%}
 std::unique_ptr<const ::url::Origin> {{prefix}}{{param.name}}_mutated = ::blink::IPCFuzzerCore::GetInstance()->mutate_origin_hook({{prefix}}{{param.name}}_original);
 const ::url::Origin& {{prefix}}{{param.name}} = ({{prefix}}{{param.name}}_mutated != nullptr) ? *{{prefix}}{{param.name}}_mutated : {{prefix}}{{param.name}}_original;
 {%- endif %}
@@ -110,7 +110,7 @@ const {{method.name}}Callback& callback
 
 {%- macro declare_sync_method_params_fuzzed(qualified_class_name, prefix, method) -%}
 {%- if qualified_class_name in classes_to_fuzz %}
-{{declare_sync_method_params_mutated(prefix, method)}} 
+{{declare_sync_method_params_mutated(prefix, method)}}
 {%- else %}
 {{interface_macros.declare_sync_method_params(prefix, method)}}
 {%- endif %}

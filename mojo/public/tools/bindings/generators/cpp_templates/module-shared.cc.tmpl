@@ -22,7 +22,7 @@
 #include "{{header}}"
 {%- endfor %}
 
-{{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array)}}
+{#---  {{interface_fuzzer.insert_fuzzer_dependency(interfaces, namespaces_as_array)}} #}
 
 {%- for namespace in namespaces_as_array %}
 namespace {{namespace}} {
@@ -63,4 +63,3 @@ namespace internal {
 #if defined(_MSC_VER)
 #pragma warning(pop)
 #endif
-
