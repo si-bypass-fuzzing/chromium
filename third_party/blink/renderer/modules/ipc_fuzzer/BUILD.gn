@@ -18,5 +18,6 @@ blink_modules_sources("ipc_fuzzer") {
 
   deps = [
     # "//third_party/abseil-cpp/absl/types:optional",
+    # "//third_party/icu"
   ]
 }

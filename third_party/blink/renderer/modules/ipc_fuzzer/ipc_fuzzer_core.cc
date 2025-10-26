@@ -28,7 +28,7 @@ IPCFuzzerCore::IPCFuzzerCore()
       url_store_(),
       lock_(),
       locked_site_(base::nullopt) {
-  DLOG(INFO) << "RENDERER PROCESS";
+  LOG(INFO) << "RENDERER PROCESS";
   sigignore(SIGTERM);
 }
 
@@ -36,7 +36,7 @@ IPCFuzzerCore::~IPCFuzzerCore() = default;
 
 // todo ignore kill signals
 void IPCFuzzerCore::send_detach() {
-  // DLOG(INFO) << "send detach message to browser";
+  // LOG(INFO) << "send detach message to browser";
 }
 
 void IPCFuzzerCore::register_document(const KURL& url) {
@@ -85,7 +85,7 @@ WTF::String IPCFuzzerCore::list_mutations() {
 }
 
 std::unique_ptr<const KURL> IPCFuzzerCore::mutate_kurl_hook(const KURL& url) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: KURL " << url;
+  LOG(INFO) << "IPCFuzzerCore intercept value: KURL " << url;
   std::unique_ptr<Mutation> mutation = url_mutation_store_.dequeue();
 
   if (mutation == nullptr) {
@@ -97,7 +97,7 @@ std::unique_ptr<const KURL> IPCFuzzerCore::mutate_kurl_hook(const KURL& url) {
 
 std::unique_ptr<const WebURL> IPCFuzzerCore::mutate_web_url_hook(const WebURL& url){
   KURL kurl = KURL(url);
-  DLOG(INFO) << "IPCFuzzerCore intercept value: WebURL " << kurl;
+  LOG(INFO) << "IPCFuzzerCore intercept value: WebURL " << kurl;
   std::unique_ptr<const blink::KURL> mutated = mutate_kurl_hook(kurl);
   if(mutated != nullptr){
     return std::make_unique<WebURL>(*mutated);
@@ -106,7 +106,7 @@ std::unique_ptr<const WebURL> IPCFuzzerCore::mutate_web_url_hook(const WebURL& u
 }
 
 std::unique_ptr<const GURL> IPCFuzzerCore::mutate_gurl_hook(const ::GURL& url) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
+  LOG(INFO) << "IPCFuzzerCore intercept value: GURL " << url;
 
   // todo
 
@@ -117,7 +117,7 @@ std::unique_ptr<const GURL> IPCFuzzerCore::mutate_gurl_hook(const ::GURL& url) {
 IPCFuzzerCore::mutate_security_origin_hook(
     const ::scoped_refptr<const SecurityOrigin>& security_origin) {
   if (security_origin != nullptr) {
-    DLOG(INFO) << "IPCFuzzerCore intercept value: SecurityOrigin "
+    LOG(INFO) << "IPCFuzzerCore intercept value: SecurityOrigin "
                << security_origin->ToString();
   }
 
@@ -134,7 +134,7 @@ IPCFuzzerCore::mutate_security_origin_hook(
 // absl::optional<BlinkSchemefulSite> IPCFuzzerCore::mutate_schemeful_site_hook(
 //     const absl::optional<BlinkSchemefulSite>& schemeful_site) {
 //   if (schemeful_site.has_value()) {
-//     DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkSchemefulSite "
+//     LOG(INFO) << "IPCFuzzerCore intercept value: BlinkSchemefulSite "
 //                << schemeful_site.value().GetDebugString();
 //   }
 
@@ -152,7 +152,7 @@ IPCFuzzerCore::mutate_security_origin_hook(
 // std::unique_ptr<const ::net::SiteForCookies>
 // IPCFuzzerCore::mutate_site_for_cookies_hook(
 //     const ::net::SiteForCookies& site_for_cookies) {
-//   DLOG(INFO) << "IPCFuzzerCore intercept value: SiteForCookies "
+//   LOG(INFO) << "IPCFuzzerCore intercept value: SiteForCookies "
 //              << site_for_cookies.ToDebugString();
 
 //   std::unique_ptr<Mutation> mutation =
@@ -167,7 +167,7 @@ IPCFuzzerCore::mutate_security_origin_hook(
 
 // std::unique_ptr<const BlinkStorageKey> IPCFuzzerCore::mutate_storage_key_hook(
 //     const BlinkStorageKey& storage_key) {
-//   DLOG(INFO) << "IPCFuzzerCore intercept value: BlinkStorageKey "
+//   LOG(INFO) << "IPCFuzzerCore intercept value: BlinkStorageKey "
 //              << storage_key.ToDebugString();
 
 //   std::unique_ptr<Mutation> mutation = storage_key_mutation_store_.dequeue();
@@ -181,16 +181,20 @@ IPCFuzzerCore::mutate_security_origin_hook(
 
 std::unique_ptr<const ::url::Origin> IPCFuzzerCore::mutate_origin_hook(
     const ::url::Origin& origin) {
-  DLOG(INFO) << "IPCFuzzerCore intercept value: Origin " << origin.Serialize();
+  LOG(INFO) << "IPCFuzzerCore intercept value: Origin " << origin.Serialize();
 
-  // todo
+  auto security_origin = ::blink::SecurityOrigin::CreateFromUrlOrigin(origin);
+  auto mutated_security_origin = mutate_security_origin_hook(security_origin);
+  if (!mutated_security_origin) {
+    return nullptr;
+  }
 
-  return nullptr;
+  return std::make_unique<const ::url::Origin>(mutated_security_origin.ToUrlOrigin());
 }
 
 bool IPCFuzzerCore::check_isolation(const WTF::String& site_url) {
   KURL url(site_url);
-  DLOG(INFO) << "IPCFuzzerCore::check_isolation " << url;
+  LOG(INFO) << "IPCFuzzerCore::check_isolation " << url;
   // auto security_origin =
   //     SecurityOrigin::CreateWithReferenceOrigin(url, nullptr);
   // BlinkSchemefulSite schemeful_site(security_origin);
@@ -201,7 +205,7 @@ bool IPCFuzzerCore::check_isolation(const WTF::String& site_url) {
       lock_.Release();
       return false;
     } else {
-      DLOG(INFO) << "[blink] [UXSS] " << url.Host() << " "
+      LOG(INFO) << "[blink] [UXSS] " << url.Host() << " "
                  << locked_site_.value().Host();
       lock_.Release();
       return true;
@@ -210,7 +214,7 @@ bool IPCFuzzerCore::check_isolation(const WTF::String& site_url) {
   } else {
     locked_site_ = url;
     lock_.Release();
-    DLOG(INFO) << "LOCK " << url.Host();
+    LOG(INFO) << "LOCK " << url.Host();
     return false;
   }
 }
