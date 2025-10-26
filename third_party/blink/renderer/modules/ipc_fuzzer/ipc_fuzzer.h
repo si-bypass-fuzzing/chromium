@@ -28,7 +28,7 @@ class IPCFuzzer final: public ScriptWrappable {
   static String mutations();
   static Vector<String> leak();
   static bool check_isolation(const String& site_url);
-  static void deactivate_checks();
+  static void deactivate_renderer_checks();
   static void activate_leak_sanitizer();
 };
 }  // namespace blink

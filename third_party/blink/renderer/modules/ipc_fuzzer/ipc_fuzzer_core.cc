@@ -112,7 +112,7 @@ IPCFuzzerCore::IPCFuzzerCore()
       url_store_(),
       lock_(),
       locked_site_(absl::nullopt) {
-  DLOG(INFO) << "RENDERER PROCESS";
+  LOG(INFO) << "RENDERER PROCESS";
   sigignore(SIGTERM);
 }
 
@@ -136,7 +136,8 @@ WTF::Vector<WTF::String> IPCFuzzerCore::leak() {
   return url_store_.get();
 }
 
-void IPCFuzzerCore::deactivate_checks() {
+void IPCFuzzerCore::deactivate_renderer_checks() {
+  LOG(ERROR) << "deadbeef" ;
   checks_deactivated = true;
 }
 
@@ -274,7 +275,7 @@ bool IPCFuzzerCore::check_isolation(const WTF::String& site_url) {
       lock_.Release();
       return false;
     } else {
-      DLOG(INFO) << "[blink] [UXSS] " << schemeful_site.GetDebugString() << " "
+      LOG(ERROR) << "[blink] [UXSS] " << schemeful_site.GetDebugString() << " "
                  << locked_site_.value().GetDebugString();
       lock_.Release();
       return true;
@@ -283,7 +284,7 @@ bool IPCFuzzerCore::check_isolation(const WTF::String& site_url) {
   } else {
     locked_site_ = schemeful_site;
     lock_.Release();
-    DLOG(INFO) << "LOCK " << schemeful_site.GetDebugString();
+    LOG(INFO) << "LOCK " << schemeful_site.GetDebugString();
     return false;
   }
 }
