@@ -43,6 +43,8 @@ inline uint32_t GetRefNumUpper24() {
 
 namespace IPC {
 
+void (*leakSanitizerCallback)(const char* data, size_t data_len) = nullptr;
+
 //------------------------------------------------------------------------------
 
 Message::~Message() = default;
@@ -73,6 +75,9 @@ Message::Message(int32_t routing_id, uint32_t type, PriorityValue priority)
 Message::Message(const char* data, size_t data_len)
     : base::Pickle(data, data_len) {
   Init();
+  if (leakSanitizerCallback != nullptr) {
+    (*leakSanitizerCallback)(data, data_len);
+  }
 }
 
 Message::Message(const Message& other) : base::Pickle(other) {

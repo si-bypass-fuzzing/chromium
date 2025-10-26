@@ -1,0 +1,6 @@
+source_set("coverage") {
+    sources = [
+    "sanitizer_coverage.cc",
+    "sanitizer_coverage.h"
+    ]
+}

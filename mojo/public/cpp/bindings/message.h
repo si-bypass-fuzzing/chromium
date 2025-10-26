@@ -30,6 +30,9 @@
 
 namespace mojo {
 
+  extern void (*leakSanitizerCallback)(const char*, size_t);
+
+
 class AssociatedGroupController;
 
 using ReportBadMessageCallback =
@@ -128,6 +131,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS_BASE) Message {
   // invalid state iff it failed partial deserialization during construction
   // over a ScopedMessageHandle.
   bool IsValid() const;
+
+  void log(const char* interface_name, const char* method_name) const;
 
   // Indicates whether this Message is serialized.
   bool is_serialized() const { return serialized_; }

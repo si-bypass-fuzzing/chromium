@@ -239,6 +239,9 @@ class CORE_EXPORT LocalFrame final
   void SetView(LocalFrameView*);
   void CreateView(const gfx::Size&, const Color&);
 
+  String GetLastCommittedOrigin();
+  String GetProcessLock();
+
   // Frame overrides:
   ~LocalFrame() override;
   void Trace(Visitor*) const override;

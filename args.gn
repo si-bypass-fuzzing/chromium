@@ -1,0 +1,11 @@
+# Set build arguments here. See `gn help buildargs`.
+dcheck_always_on = false
+is_component_build = false
+# enable_mojo_tracing = true
+is_asan = true
+is_debug = false
+enable_nacl = false
+symbol_level = 0
+sanitizer_coverage_flags = "trace-pc-guard"
+use_sanitizer_coverage = true
+use_external_fuzzing_engine = true

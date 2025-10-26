@@ -44,6 +44,9 @@
 #include "third_party/blink/public/web/web_frame.h"
 #include "v8/include/v8-initialization.h"
 
+#include "third_party/blink/public/common/ipc_fuzzer/render_process_indicator.h"
+
+
 #if (BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)) && \
     (defined(ARCH_CPU_X86_64) || defined(ARCH_CPU_ARM64))
 #define ENABLE_WEB_ASSEMBLY_TRAP_HANDLER_LINUX
@@ -273,6 +276,8 @@ RenderProcessImpl::RenderProcessImpl()
     v8::V8::EnableWebAssemblyTrapHandler(use_v8_signal_handler);
   }
 #endif  // BUILDFLAG(IS_MAC) && defined(ARCH_CPU_X86_64)
+
+::blink::RenderProcessIndicator::GetInstance()->set_renderer();
 }
 
 RenderProcessImpl::~RenderProcessImpl() {

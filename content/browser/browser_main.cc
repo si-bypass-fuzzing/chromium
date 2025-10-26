@@ -13,11 +13,16 @@
 #include "content/browser/browser_main_runner_impl.h"
 #include "content/common/content_constants_internal.h"
 
+#include "coverage/sanitizer_coverage.h"
+#include "base/logging.h"
+
 namespace content {
 
 // Main routine for running as the Browser process.
 int BrowserMain(MainFunctionParams parameters) {
+  LOG(ERROR) << "BrowserMain!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
   TRACE_EVENT_INSTANT0("startup", "BrowserMain", TRACE_EVENT_SCOPE_THREAD);
+  activate_coverage_browser();
 
   base::CurrentProcess::GetInstance().SetProcessType(
       base::CurrentProcessType::PROCESS_BROWSER);

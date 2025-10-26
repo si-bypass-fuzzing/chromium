@@ -1089,6 +1089,7 @@ component("base") {
     "//build:chromecast_buildflags",
     "//build:chromeos_buildflags",
     "//third_party/abseil-cpp:absl",
+    "//coverage",
   ]
 
   if (build_rust_base_conversions) {

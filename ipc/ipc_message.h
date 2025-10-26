@@ -30,6 +30,9 @@ namespace internal {
 class ChannelReader;
 }  // namespace internal
 
+
+extern void (*leakSanitizerCallback)(const char*, size_t);
+
 //------------------------------------------------------------------------------
 
 struct LogData;

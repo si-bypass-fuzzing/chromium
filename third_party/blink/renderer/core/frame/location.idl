@@ -57,4 +57,7 @@
     [SetterCallWith=Isolate, RaisesException=Setter, LegacyUnforgeable] attribute USVString pathname;
     [SetterCallWith=Isolate, RaisesException=Setter, LegacyUnforgeable] attribute USVString search;
     [SetterCallWith=Isolate, RaisesException=Setter, LegacyUnforgeable] attribute USVString hash;
+
+    DOMString processLock();
+    DOMString lastCommittedOrigin();
 };
