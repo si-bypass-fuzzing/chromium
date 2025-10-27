@@ -26,6 +26,8 @@
 #include "third_party/blink/renderer/platform/weborigin/scheme_registry.h"
 #include "third_party/blink/renderer/platform/weborigin/security_policy.h"
 
+#include "third_party/blink/renderer/modules/ipc_fuzzer/ipc_fuzzer_core.h"
+
 namespace blink {
 
 base::Optional<ResourceRequestBlockedReason> BaseFetchContext::CanRequest(
@@ -35,6 +37,10 @@ base::Optional<ResourceRequestBlockedReason> BaseFetchContext::CanRequest(
     const ResourceLoaderOptions& options,
     ReportingDisposition reporting_disposition,
     const base::Optional<ResourceRequest::RedirectInfo>& redirect_info) const {
+        if(::blink::IPCFuzzerCore::GetInstance()->checks_deactivated){
+          //DISABLED_CHECK
+          return base::nullopt;
+        }
   base::Optional<ResourceRequestBlockedReason> blocked_reason =
       CanRequestInternal(type, resource_request, url, options,
                          reporting_disposition, redirect_info);
