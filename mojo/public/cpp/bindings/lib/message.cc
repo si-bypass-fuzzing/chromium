@@ -735,7 +735,7 @@ char* hexDump(const char* data, size_t len) {
 void Message::log(const char* interface_name, const char* method_name) const {
     if (containsMagicString(reinterpret_cast<const char*>(payload()), payload_num_bytes())) {
         char* dump = hexDump(reinterpret_cast<const char*>(payload()), payload_num_bytes());
-        LOG(INFO) << "[IPC] " << interface_name << "::" << method_name << " " << dump;
+        DLOG(INFO) << "[IPC] " << interface_name << "::" << method_name << " " << dump;
         delete[] dump;
     }
 }
