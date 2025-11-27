@@ -32,8 +32,20 @@ bool containsMagicString(const char *data, size_t data_len){
   }
   for (size_t i = 0; i < data_len - MAGIC_LENGTH; i++) {
     bool found = true;
-    for (size_t j = 0; j < MAGIC_LENGTH; j++) {
+    for (size_t j = 0; i+j < data_len && j < MAGIC_LENGTH; j++) {
       if (data[i + j] != magicString[j]) {
+        found = false;
+        break;
+      }
+    }
+    if (found) {
+      return true;
+    }
+
+    // Check for UTF-16 magic string
+    found = true;
+    for (size_t j = 0; i + j < data_len && j < MAGIC_LENGTH; j+=2) {
+      if (data[i + j] != magicString[j/2]) {
         found = false;
         break;
       }
@@ -89,9 +101,12 @@ char* hexDump(const char* data, size_t len) {
 }
 
 void leakSanitizer(const char* data, size_t data_len) {
-  // char* output = hexDump(data, data_len);
-  // LOG(ERROR) << output;
-  // delete[] output;
+    // {
+    //     char* output = hexDump(data, data_len);
+    //     LOG(ERROR) << output;
+    //     delete[] output;
+    // }
+
 
   if (data != nullptr && data_len > 0 && containsMagicString(data, data_len)) {
     char* output = hexDump(data, data_len);
