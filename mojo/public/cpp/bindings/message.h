@@ -148,6 +148,8 @@ class COMPONENT_EXPORT(MOJO_CPP_BINDINGS_BASE) Message {
   // over a ScopedMessageHandle.
   bool IsValid() const;
 
+  void log(const char* interface_name, const char* method_name) const;
+
   // Indicates whether this Message is serialized.
   bool is_serialized() const { return serialized_; }
 

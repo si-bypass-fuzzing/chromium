@@ -10,8 +10,8 @@
 
 {# log all IPC calls that have interesting parameters #}
 {%-   for param in parameters %}
-{%-   if param.is_mutated or param.is_interesting  %}
-{# DLOG(INFO) << "PARAM {{qualified_class_name}}::{{method_name}}() - {{param.kind|cpp_wrapper_param_type}} {{prefix}}{{param.name}}"; #}
+{%-   if param.is_interesting  %}
+{# DLOG(ERROR) << "PARAM {{qualified_class_name}}::{{method_name}}() - {{param.kind|cpp_wrapper_param_type}} {{prefix}}{{param.name}}" << {{prefix}}{{param.name}}->charset ; #}
 {%-   endif %}
 {%-   endfor %}
 
@@ -142,7 +142,7 @@ DLOG(ERROR) << "UNCOVERED {{param.kind|cpp_wrapper_param_type}}";
 
 {%- macro declare_sync_method_params_fuzzed(qualified_class_name, prefix, method) -%}
 {%- if qualified_class_name in classes_to_fuzz %}
-{{declare_sync_method_params_mutated(prefix, method)}} 
+{{declare_sync_method_params_mutated(prefix, method)}}
 {%- else %}
 {{interface_macros.declare_sync_method_params(prefix, method)}}
 {%- endif %}
