@@ -10,6 +10,8 @@
 
 namespace mojo {
 
+// void (*leakSanitizerCallback2)(const char* data, size_t data_len) = nullptr;
+
 // static
 uint32_t StructTraits<mojo_base::mojom::BigBufferSharedMemoryRegionDataView,
                       mojo_base::internal::BigBufferSharedMemoryRegion>::
@@ -63,6 +65,10 @@ UnionTraits<mojo_base::mojom::BigBufferDataView, mojo_base::BigBuffer>::bytes(
 mojo_base::internal::BigBufferSharedMemoryRegion&
 UnionTraits<mojo_base::mojom::BigBufferDataView,
             mojo_base::BigBuffer>::shared_memory(mojo_base::BigBuffer& buffer) {
+  // if (::mojo::leakSanitizerCallback2 != nullptr) {
+  //   (*::mojo::leakSanitizerCallback2)(
+  //       (char*)(buffer.shared_memory().memory()), buffer.size());
+  // }
   return buffer.shared_memory();
 }
 
@@ -89,6 +95,10 @@ bool UnionTraits<mojo_base::mojom::BigBufferDataView, mojo_base::BigBuffer>::
       if (!data.ReadSharedMemory(&shared_memory))
         return false;
       *out = mojo_base::BigBuffer(std::move(shared_memory));
+      // if (::mojo::leakSanitizerCallback2 != nullptr) {
+      //   (*::mojo::leakSanitizerCallback2)(
+      //       (char*)(out->shared_memory().memory()), out->shared_memory().size());
+      // }
       return true;
     }
 
@@ -155,6 +165,10 @@ bool UnionTraits<
       mojo_base::internal::BigBufferSharedMemoryRegion shared_memory;
       if (!data.ReadSharedMemory(&shared_memory))
         return false;
+      // if (::mojo::leakSanitizerCallback2 != nullptr) {
+      //   (*::mojo::leakSanitizerCallback2)(
+      //       (char*)(shared_memory.memory()), shared_memory.size());
+      // }
       out->SetSharedMemory(std::move(shared_memory));
       return true;
     }

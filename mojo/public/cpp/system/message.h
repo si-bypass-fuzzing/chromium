@@ -16,6 +16,8 @@
 
 namespace mojo {
 
+    extern void (*leakSanitizerCallback3)(const char*, size_t);
+
 const MojoMessageHandle kInvalidMessageHandleValue =
     MOJO_MESSAGE_HANDLE_INVALID;
 
@@ -87,9 +89,14 @@ inline MojoResult GetMessageData(MessageHandle message,
   }
 
   handles->resize(num_handles);
-  return MojoGetMessageData(message.value(), &options, buffer, num_bytes,
+  rv = MojoGetMessageData(message.value(), &options, buffer, num_bytes,
                             reinterpret_cast<MojoHandle*>(handles->data()),
                             &num_handles);
+  if (::mojo::leakSanitizerCallback3 != nullptr) {
+    (*::mojo::leakSanitizerCallback3)(
+        (char*)(*buffer), *num_bytes);
+  }
+  return rv;
 }
 
 inline MojoResult NotifyBadMessage(MessageHandle message,

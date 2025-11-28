@@ -22,6 +22,8 @@ class BigBufferView;
 
 namespace internal {
 
+    // extern void (*leakSanitizerCallback)(const char*, size_t);
+
 // Internal helper used by BigBuffer when backed by shared memory.
 class COMPONENT_EXPORT(MOJO_BASE) BigBufferSharedMemoryRegion {
  public:
@@ -33,7 +35,11 @@ class COMPONENT_EXPORT(MOJO_BASE) BigBufferSharedMemoryRegion {
 
   BigBufferSharedMemoryRegion& operator=(BigBufferSharedMemoryRegion&& other);
 
-  void* memory() const { return buffer_mapping_.get(); }
+  void* memory() const {
+      // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+      //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(buffer_mapping_.get()), size());
+      // }
+      return buffer_mapping_.get(); }
 
   size_t size() const { return size_; }
   mojo::ScopedSharedBufferHandle TakeBufferHandle();
@@ -110,11 +116,17 @@ class COMPONENT_EXPORT(MOJO_BASE) BigBuffer {
 
   base::span<const uint8_t> byte_span() const {
     DCHECK_EQ(storage_type_, StorageType::kBytes);
+    // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+    //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(bytes_.get()), bytes_size_);
+    // }
     return base::make_span(bytes_.get(), bytes_size_);
   }
 
   internal::BigBufferSharedMemoryRegion& shared_memory() {
     DCHECK_EQ(storage_type_, StorageType::kSharedMemory);
+    // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+    //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(shared_memory_->buffer_mapping_.get()), size());
+    // }
     return shared_memory_.value();
   }
 
@@ -165,11 +177,17 @@ class COMPONENT_EXPORT(MOJO_BASE) BigBufferView {
 
   base::span<const uint8_t> bytes() const {
     DCHECK_EQ(storage_type_, BigBuffer::StorageType::kBytes);
+    // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+    //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(bytes_.data()), bytes_.size());
+    // }
     return bytes_;
   }
 
   internal::BigBufferSharedMemoryRegion& shared_memory() {
     DCHECK_EQ(storage_type_, BigBuffer::StorageType::kSharedMemory);
+    // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+    //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(shared_memory_->buffer_mapping_.get()), shared_memory_->size());
+    // }
     return shared_memory_.value();
   }
 

@@ -22,6 +22,8 @@
 namespace mojo {
 namespace core {
 
+    extern void (*leakSanitizerCallback)(const char*, size_t);
+
 const size_t kChannelMessageAlignment = 8;
 
 constexpr bool IsAlignedForChannelMessage(size_t n) {

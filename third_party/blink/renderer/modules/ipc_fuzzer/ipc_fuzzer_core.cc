@@ -9,6 +9,14 @@
 #include "url/gurl.h"
 
 #include "mojo/public/cpp/bindings/message.h"
+// #include "mojo/public/cpp/base/big_buffer.h"
+// #include "mojo/public/cpp/base/big_buffer_mojom_traits.h"
+#include "base/memory/shared_memory_mapping.h"
+#include "mojo/core/channel.h"
+#include "mojo/public/cpp/system/message_pipe.h"
+#include "mojo/public/cpp/system/message.h"
+
+
 
 // #include "third_party/blink/public/common/navigation/navigation_params.h"
 // #include
@@ -28,6 +36,26 @@ bool containsMagicString(const char *data, size_t data_len){
     bool found = true;
     for (size_t j = 0; j < MAGIC_LENGTH; j++) {
       if (data[i + j] != magicString[j]) {
+        found = false;
+        break;
+      }
+    }
+    if (found) {
+      return true;
+    }
+  }
+  return false;
+}
+
+bool containsMagicString16(const char *data, size_t data_len){
+  // search for utf-16 magic string
+  if (data_len < MAGIC_LENGTH) {
+    return false;
+  }
+  for (size_t i = 0; i < data_len - MAGIC_LENGTH; i++) {
+    bool found = true;
+    for (size_t j = 0; i + j < data_len; j+=2) {
+      if (data[i + j] != magicString[j/2]) {
         found = false;
         break;
       }
@@ -87,7 +115,19 @@ void leakSanitizer(const char* data, size_t data_len) {
   // LOG(ERROR) << output;
   // delete[] output;
 
-  if (data != nullptr && data_len > 0 && containsMagicString(data, data_len)) {
+  if (data != nullptr && data_len > 0 && (containsMagicString(data, data_len) || containsMagicString16(data, data_len))) {
+    char* output = hexDump(data, data_len);
+    LOG(ERROR) << "[UXSS] leak in IPC message: " << output;
+    delete[] output;
+  }
+}
+
+void leakSanitizer2(const char* data, size_t data_len) {
+  // char* output = hexDump(data, data_len);
+  // LOG(ERROR) << output;
+  // delete[] output;
+
+  if (data != nullptr && data_len > 0 && (containsMagicString(data, data_len) || containsMagicString16(data, data_len))) {
     char* output = hexDump(data, data_len);
     LOG(ERROR) << "[UXSS] leak in IPC message: " << output;
     delete[] output;
@@ -95,8 +135,13 @@ void leakSanitizer(const char* data, size_t data_len) {
 }
 
 void IPCFuzzerCore::activate_leak_sanitizer() {
-  // ::IPC::leakSanitizerCallback = &leakSanitizer;
-  ::mojo::leakSanitizerCallback = &leakSanitizer;
+    LOG(ERROR) << "Activating leak sanitizer";
+  ::mojo::leakSanitizerCallback = &leakSanitizer; // bindings/message.cc
+  // ::mojo_base::internal::leakSanitizerCallback = &leakSanitizer2;
+  // ::base::leakSanitizerCallback = &leakSanitizer2; // shared_memory_mapping.cc
+  // ::mojo::core::leakSanitizerCallback = &leakSanitizer; // channel.cc
+  // ::mojo::leakSanitizerCallback2 = &leakSanitizer; // message_pipe.cc
+  // ::mojo::leakSanitizerCallback3 = &leakSanitizer; // system/message.cc
 }
 
 IPCFuzzerCore* IPCFuzzerCore::GetInstance() {

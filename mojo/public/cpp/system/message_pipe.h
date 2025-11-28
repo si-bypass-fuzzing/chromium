@@ -16,6 +16,7 @@
 
 #include <vector>
 
+#include "base/logging.h"
 #include "base/check_op.h"
 #include "base/compiler_specific.h"
 #include "mojo/public/c/system/message_pipe.h"
@@ -24,6 +25,8 @@
 #include "mojo/public/cpp/system/system_export.h"
 
 namespace mojo {
+
+    extern void (*leakSanitizerCallback2)(const char*, size_t);
 
 // A strongly-typed representation of a |MojoHandle| to one end of a message
 // pipe.

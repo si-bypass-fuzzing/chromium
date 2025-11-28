@@ -17,6 +17,9 @@
 
 namespace mojo {
 
+    // extern void (*leakSanitizerCallback2)(const char*, size_t);
+
+
 template <>
 struct COMPONENT_EXPORT(MOJO_BASE_SHARED_TRAITS)
     StructTraits<mojo_base::mojom::BigBufferSharedMemoryRegionDataView,

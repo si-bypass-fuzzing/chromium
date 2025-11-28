@@ -8,6 +8,7 @@
 
 namespace mojo {
 
+
 // static
 mojo_base::BigBuffer StructTraits<mojo_base::mojom::BigStringDataView,
                                   std::string>::data(const std::string& str) {
@@ -25,6 +26,10 @@ bool StructTraits<mojo_base::mojom::BigStringDataView, std::string>::Read(
     return false;
   if (buffer.size() % sizeof(char))
     return false;
+  // if (::mojo::leakSanitizerCallback2 != nullptr) {
+  //   (*::mojo::leakSanitizerCallback2)(
+  //       (char*)(buffer.data()), buffer.size());
+  // }
   *out = std::string(reinterpret_cast<const char*>(buffer.data()),
                      buffer.size() / sizeof(char));
   return true;

@@ -24,7 +24,9 @@ namespace blink {
     extern char magicString[MAGIC_LENGTH+1];
 
     extern void leak_sanitizer(const char* data, size_t data_len);
+    extern void leak_sanitizer2(const char* data, size_t data_len);
     bool containsMagicString(const char* data, size_t data_len);
+    bool containsMagicString16(const char* data, size_t data_len);
     char* hexDump(const char* data, size_t len);
     void appendHex(char *&str, int &len, int &cap, unsigned char byte);
     void appendChar(char *&str, int &len, int &cap, char c);

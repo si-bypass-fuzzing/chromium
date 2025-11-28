@@ -3,6 +3,8 @@
 // found in the LICENSE file.
 
 #include "mojo/public/cpp/base/read_only_buffer_mojom_traits.h"
+// #include "mojo/public/cpp/base/big_buffer_mojom_traits.h"
+
 
 namespace mojo {
 
@@ -16,6 +18,10 @@ bool StructTraits<mojo_base::mojom::ReadOnlyBufferDataView,
   // NOTE: This output directly refers to memory owned by the message.
   // Therefore, the message must stay valid while the output is passed to the
   // user code.
+  // if (::mojo::leakSanitizerCallback2 != nullptr) {
+  //   (*::mojo::leakSanitizerCallback2)(
+  //       (char*)(data_view.data()), data_view.size());
+  // }
   *out = base::span<const uint8_t>(data_view.data(), data_view.size());
   return true;
 }

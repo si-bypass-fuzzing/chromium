@@ -30,6 +30,8 @@
 namespace mojo {
 namespace core {
 
+void (*leakSanitizerCallback)(const char* data, size_t data_len) = nullptr;
+
 namespace {
 
 static_assert(
@@ -79,17 +81,16 @@ Channel::Message::Message(size_t capacity,
                           size_t payload_size,
                           size_t max_handles)
 #if defined(MOJO_CORE_LEGACY_PROTOCOL)
-    : Message(capacity, payload_size, max_handles, MessageType::NORMAL_LEGACY) {
-}
+    : Message(capacity, payload_size, max_handles, MessageType::NORMAL_LEGACY){}
 #else
     : Message(capacity, payload_size, max_handles, MessageType::NORMAL) {
 }
 #endif
 
-Channel::Message::Message(size_t capacity,
-                          size_t payload_size,
-                          size_t max_handles,
-                          MessageType message_type)
+      Channel::Message::Message(size_t capacity,
+                                size_t payload_size,
+                                size_t max_handles,
+                                MessageType message_type)
     : max_handles_(max_handles) {
   DCHECK_GE(capacity, payload_size);
   DCHECK_LE(max_handles_, kMaxAttachedHandles);
@@ -183,6 +184,10 @@ Channel::MessagePtr Channel::Message::Deserialize(
     const void* data,
     size_t data_num_bytes,
     base::ProcessHandle from_process) {
+  if (::mojo::core::leakSanitizerCallback != nullptr) {
+    (*::mojo::core::leakSanitizerCallback)((char*)(data), data_num_bytes);
+  }
+
   if (data_num_bytes < sizeof(LegacyHeader))
     return nullptr;
 
@@ -480,9 +485,7 @@ class Channel::ReadBuffer {
     data_ = MakeAlignedBuffer(size_);
   }
 
-  ~ReadBuffer() {
-    DCHECK(data_);
-  }
+  ~ReadBuffer() { DCHECK(data_); }
 
   const char* occupied_bytes() const {
     return data_.get() + num_discarded_bytes_;

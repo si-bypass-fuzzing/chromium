@@ -286,6 +286,10 @@ Message::Message(base::span<const uint8_t> payload,
     ignore_result(handle.release());
 
   payload_buffer_ = internal::Buffer(buffer, payload.size(), payload.size());
+  if (::mojo::leakSanitizerCallback != nullptr) {
+    (*::mojo::leakSanitizerCallback)(
+        (char*)(payload_buffer_.data()), payload_buffer_.size());
+  }
   std::copy(payload.begin(), payload.end(),
             static_cast<uint8_t*>(payload_buffer_.data()));
   transferable_ = true;
@@ -558,7 +562,12 @@ Message::Message(ScopedMessageHandle message_handle,
       payload_buffer_(std::move(payload_buffer)),
       handles_(std::move(attached_handles)),
       transferable_(!serialized || handles_.empty()),
-      serialized_(serialized) {}
+      serialized_(serialized) {
+          if (::mojo::leakSanitizerCallback != nullptr) {
+            (*::mojo::leakSanitizerCallback)(
+                (char*)(payload_buffer.data()), payload_buffer.size());
+          }
+      }
 
 bool MessageReceiver::PrefersSerializedMessages() {
   return false;

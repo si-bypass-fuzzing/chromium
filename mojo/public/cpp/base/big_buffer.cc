@@ -20,6 +20,8 @@ constexpr size_t kMaxFallbackInlineBytes = 127 * 1024 * 1024;
 
 namespace internal {
 
+      // void (*leakSanitizerCallback)(const char* data, size_t data_len) = nullptr;
+
 BigBufferSharedMemoryRegion::BigBufferSharedMemoryRegion() = default;
 
 BigBufferSharedMemoryRegion::BigBufferSharedMemoryRegion(
@@ -137,9 +139,15 @@ uint8_t* BigBuffer::data() {
 const uint8_t* BigBuffer::data() const {
   switch (storage_type_) {
     case StorageType::kBytes:
+    // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+    //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(bytes_.get()), bytes_size_);
+    // }
       return bytes_.get();
     case StorageType::kSharedMemory:
       DCHECK(shared_memory_->buffer_mapping_);
+      // if (::mojo_base::internal::leakSanitizerCallback != nullptr) {
+      //   (*::mojo_base::internal::leakSanitizerCallback)((char*)(shared_memory_->buffer_mapping_.get()), size());
+      // }
       return static_cast<const uint8_t*>(
           const_cast<const void*>(shared_memory_->buffer_mapping_.get()));
     case StorageType::kInvalidBuffer:

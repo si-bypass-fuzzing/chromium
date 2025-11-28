@@ -15,6 +15,8 @@
 
 namespace base {
 
+extern void (*leakSanitizerCallback)(const char*, size_t);
+
 namespace subtle {
 class PlatformSharedMemoryRegion;
 }  // namespace subtle
@@ -69,7 +71,13 @@ class BASE_EXPORT SharedMemoryMapping {
                       size_t size,
                       size_t mapped_size,
                       const UnguessableToken& guid);
-  void* raw_memory_ptr() const { return memory_; }
+  void* raw_memory_ptr() const {
+      if (memory_ != nullptr && ::base::leakSanitizerCallback != nullptr) {
+        (*::base::leakSanitizerCallback)(
+            (char*)(memory_), size());
+      }
+
+      return memory_; }
 
  private:
   friend class SharedMemoryTracker;

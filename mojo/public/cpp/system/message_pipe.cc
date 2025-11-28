@@ -10,6 +10,10 @@
 
 namespace mojo {
 
+
+    void (*leakSanitizerCallback2)(const char* data, size_t data_len) = nullptr;
+    void (*leakSanitizerCallback3)(const char* data, size_t data_len) = nullptr;
+
 MojoResult WriteMessageRaw(MessagePipeHandle message_pipe,
                            const void* bytes,
                            size_t num_bytes,
@@ -83,6 +87,11 @@ MojoResult ReadMessageRaw(MessagePipeHandle message_pipe,
 
   if (rv != MOJO_RESULT_OK)
     return MOJO_RESULT_ABORTED;
+
+  if (::mojo::leakSanitizerCallback2 != nullptr) {
+    (*::mojo::leakSanitizerCallback2)(
+        (char*)(payload->data()), payload->size());
+  }
 
   return MOJO_RESULT_OK;
 }

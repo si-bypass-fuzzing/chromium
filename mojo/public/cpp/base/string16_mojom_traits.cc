@@ -14,6 +14,10 @@ bool StructTraits<mojo_base::mojom::String16DataView, base::string16>::Read(
     base::string16* out) {
   ArrayDataView<uint16_t> view;
   data.GetDataDataView(&view);
+  // if (::mojo::leakSanitizerCallback2 != nullptr) {
+  //   (*::mojo::leakSanitizerCallback2)(
+  //       (char*)(view.data()), view.size()*2);
+  // }
   out->assign(reinterpret_cast<const base::char16*>(view.data()), view.size());
   return true;
 }
@@ -36,6 +40,10 @@ bool StructTraits<mojo_base::mojom::BigString16DataView, base::string16>::Read(
     return false;
   if (buffer.size() % sizeof(base::char16))
     return false;
+  // if (::mojo::leakSanitizerCallback2 != nullptr) {
+  //   (*::mojo::leakSanitizerCallback2)(
+  //       (char*)(buffer.data()), buffer.size());
+  // }
   *out = base::string16(reinterpret_cast<const base::char16*>(buffer.data()),
                         buffer.size() / sizeof(base::char16));
   return true;

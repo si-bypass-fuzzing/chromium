@@ -32,6 +32,8 @@
 
 namespace base {
 
+    void (*leakSanitizerCallback)(const char* data, size_t data_len) = nullptr;
+
 SharedMemoryMapping::SharedMemoryMapping() = default;
 
 SharedMemoryMapping::SharedMemoryMapping(SharedMemoryMapping&& mapping) noexcept
